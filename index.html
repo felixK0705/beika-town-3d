@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>米花町 3D 自由探索 — 名偵探柯南</title>
+  <meta name="description" content="在 3D 米花町小鎮自由散步探索帝丹小學、工藤新一的家、阿笠博士的家、毛利偵探事務所與米花百貨。" />
+  <meta name="theme-color" content="#162642" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="米花町 3D" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/vendor/three/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="sceneCanvas"></canvas>
+
+  <!-- Loading Overlay -->
+  <div id="loadingScreen" class="loading-screen">
+    <div class="loading-card">
+      <img src="/icons/icon-192.png" alt="米花町 3D" class="loading-icon" />
+      <h1>名偵探柯南・米花町 3D</h1>
+      <p id="loadingText">正在載入米花町小鎮建築與街景…</p>
+      <div class="progress-track">
+        <div id="progressBar" class="progress-fill"></div>
+      </div>
+      <div id="loadingPct" class="loading-pct">0%</div>
+    </div>
+  </div>
+
+  <!-- Top HUD Bar -->
+  <header class="hud-top">
+    <div class="brand-cluster">
+      <div class="brand-badge">
+        <span class="brand-title">米花町 3D 探索</span>
+        <span id="badgeCount" class="quest-pill" title="已發現的偵探彩蛋">🔍 0 / 5</span>
+      </div>
+    </div>
+
+    <div class="control-cluster">
+      <div class="seg-group" role="group" aria-label="移動模式">
+        <button id="btnWalk" class="seg-btn active" title="第一人稱自由散步">🚶 散步</button>
+        <button id="btnOrbit" class="seg-btn" title="上帝視角 360° 俯瞰">🦅 鳥瞰</button>
+      </div>
+
+      <div class="seg-group" role="group" aria-label="時段切換">
+        <button id="btnDay" class="seg-btn active" title="黃金午後">☀️</button>
+        <button id="btnSunset" class="seg-btn" title="橘紅黃昏">🌇</button>
+        <button id="btnNight" class="seg-btn" title="藍調夜景">🌙</button>
+      </div>
+
+      <button id="btnPointerLock" class="action-btn desktop-only" title="鎖定滑鼠自由環視（按 ESC 解除）">🎯 鎖定視角</button>
+      <button id="btnInstall" class="action-btn install-btn hidden" title="安裝為獨立應用程式">📲 安裝 App</button>
+      <button id="btnHelp" class="icon-btn" aria-label="操作說明" title="操作說明">?</button>
+    </div>
+  </header>
+
+  <!-- Right Mini-map -->
+  <aside class="minimap-wrap" aria-label="米花町小地圖">
+    <canvas id="minimap" width="168" height="106"></canvas>
+    <div class="minimap-label">米花大通 • 實時位置</div>
+  </aside>
+
+  <!-- Center Crosshair (shown when pointer locked) -->
+  <div id="crosshair" class="crosshair hidden"></div>
+
+  <!-- Proximity Clue Interaction Prompt -->
+  <button id="cluePrompt" class="clue-prompt hidden">
+    <span class="clue-key">E</span>
+    <span id="cluePromptText">調查線索</span>
+  </button>
+
+  <!-- Info / Clue Discovery Toast Card -->
+  <section id="infoCard" class="info-card hidden" aria-live="polite">
+    <div class="info-header">
+      <span id="infoTag" class="info-tag">地標導覽</span>
+      <button id="infoClose" class="info-close" aria-label="關閉">✕</button>
+    </div>
+    <h2 id="infoTitle"></h2>
+    <p id="infoDesc"></p>
+  </section>
+
+  <!-- Virtual Joystick (Mobile / Touch Devices) -->
+  <div id="joystickZone" class="joystick-zone hidden" aria-label="移動搖桿">
+    <div id="joystickBase" class="joystick-base">
+      <div id="joystickKnob" class="joystick-knob"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Landmark Quick Teleport Dock -->
+  <nav class="landmark-dock" aria-label="快速傳送至地標">
+    <button class="dock-btn" data-spot="teitan">🏫 帝丹小學</button>
+    <button class="dock-btn" data-spot="kudo">🏛️ 工藤宅</button>
+    <button class="dock-btn" data-spot="agasa">🚗 阿笠博士家</button>
+    <button class="dock-btn" data-spot="mouri">🕵️ 毛利事務所</button>
+    <button class="dock-btn" data-spot="dept">🏬 米花百貨</button>
+    <button class="dock-btn" data-spot="park">🌸 櫻花公園</button>
+  </nav>
+
+  <!-- Help Modal -->
+  <div id="helpModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>米花町 3D 探索操作指南</h3>
+        <button id="helpClose" class="info-close" aria-label="關閉">✕</button>
+      </div>
+      <ul class="help-list">
+        <li><strong>電腦散步：</strong><code>W A S D</code> 或方向鍵移動、<code>Shift</code> 奔跑、<code>空白鍵</code> 跳躍；按住滑鼠左鍵拖曳轉視角，或點擊「🎯 鎖定視角」沉浸漫步（按 <code>ESC</code> 解除）。</li>
+        <li><strong>手機／平板：</strong>左下角虛擬搖桿控制行走，右側畫面單指滑動轉動視角。</li>
+        <li><strong>鳥瞰模式：</strong>點選「🦅 鳥瞰」即可自由 360° 旋轉、滾輪／雙指縮放俯瞰整座米花町。</li>
+        <li><strong>柯南彩蛋集章：</strong>走向發光的金色菱形光標，按下 <code>E</code> 或點擊提示鈕，收集全部 5 枚名偵探徽章！</li>
+        <li><strong>安裝為 App（PWA）：</strong>支援離線開啟！點右上角「📲 安裝 App」，或於手機瀏覽器選擇「加入主畫面」。</li>
+      </ul>
+      <button id="helpOk" class="primary-btn">開始探索米花町</button>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
