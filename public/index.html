@@ -43,6 +43,7 @@
     <div class="brand-cluster">
       <div class="brand-badge">
         <span class="brand-title">米花町 3D 探索</span>
+        <span id="floorBadge" class="quest-pill" title="目前所在建築與樓層">📍 米花大通</span>
         <span id="badgeCount" class="quest-pill" title="已發現的偵探彩蛋">🔍 0 / 6</span>
       </div>
     </div>
@@ -98,15 +99,19 @@
   </div>
 
   <!-- Bottom Landmark Quick Teleport Dock -->
-  <nav class="landmark-dock" aria-label="快速傳送至地標與室內">
-    <button class="dock-btn" data-spot="teitan">🏫 帝丹小學</button>
-    <button class="dock-btn" data-spot="teitan1b">🎒 1年B組教室</button>
-    <button class="dock-btn" data-spot="kudo">🏛️ 工藤宅</button>
-    <button class="dock-btn" data-spot="kudolib">📚 工藤書庫</button>
-    <button class="dock-btn" data-spot="agasa">🚗 阿笠博士家</button>
-    <button class="dock-btn" data-spot="agasalab">🔬 博士實驗室</button>
-    <button class="dock-btn" data-spot="mouri">🕵️ 毛利事務所</button>
-    <button class="dock-btn" data-spot="mouri2f">🛋️ 2F事務所</button>
+  <nav class="landmark-dock" aria-label="快速傳送至地標與各樓層室內">
+    <button class="dock-btn" data-spot="teitan1b">🏫 帝丹 1F</button>
+    <button class="dock-btn" data-spot="teitan2f">📖 帝丹 2F</button>
+    <button class="dock-btn" data-spot="teitan3f">🎹 帝丹 3F</button>
+    <button class="dock-btn" data-spot="kudolib">📚 工藤 1F</button>
+    <button class="dock-btn" data-spot="kudo2f">⚽ 工藤 2F</button>
+    <button class="dock-btn" data-spot="agasab1">🔬 阿笠 B1</button>
+    <button class="dock-btn" data-spot="agasa1f">🚗 阿笠 1F</button>
+    <button class="dock-btn" data-spot="agasa2f">🛏️ 阿笠 2F</button>
+    <button class="dock-btn" data-spot="mouri1f">☕ 波洛 1F</button>
+    <button class="dock-btn" data-spot="mouri2f">🕵️ 毛利 2F</button>
+    <button class="dock-btn" data-spot="mouri3f">🏠 毛利 3F</button>
+    <button class="dock-btn" data-spot="mouri">🏘️ 街景</button>
     <button class="dock-btn" data-spot="dept">🏬 米花百貨</button>
     <button class="dock-btn" data-spot="park">🌸 櫻花公園</button>
   </nav>
@@ -119,7 +124,7 @@
         <button id="helpClose" class="info-close" aria-label="關閉">✕</button>
       </div>
       <ul class="help-list">
-        <li><strong>全建築自由進出：</strong>工藤宅雙層福爾摩斯書庫、阿笠博士實驗室與客廳、波洛咖啡廳與 2F 毛利偵探事務所（可親自爬樓梯！）、帝丹小學 1年B組教室皆可直接推門走入或點擊下方捷徑進入。</li>
+        <li><strong>全棟多樓層連通：</strong>毛利大樓 1F 波洛咖啡廳→2F 偵探事務所→3F 毛利家私宅、阿笠宅 B1 地下實驗室↔1F 圓形廚房客廳↔2F 臥室、工藤宅 1F 書庫↔2F 書庫夾層與新一房、帝丹小學 1F→2F 圖書室→3F 音樂與理科室，皆可親自走樓梯或點擊下方捷徑直達！</li>
         <li><strong>電腦散步：</strong><code>W A S D</code> 或方向鍵移動、<code>Shift</code> 奔跑、<code>空白鍵</code> 跳躍；按住滑鼠左鍵拖曳轉視角，或點擊「🎯 鎖定視角」沉浸漫步（按 <code>ESC</code> 解除）。</li>
         <li><strong>手機／平板：</strong>左下角虛擬搖桿控制行走，右側畫面單指滑動轉動視角。</li>
         <li><strong>鳥瞰模式：</strong>點選「🦅 鳥瞰」即可自由 360° 旋轉、滾輪／雙指縮放俯瞰整座米花町。</li>
