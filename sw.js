@@ -1,16 +1,16 @@
-const CACHE_NAME = 'beika-town-3d-v1';
+const CACHE_NAME = 'beika-town-3d-v2';
 const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/styles.css',
-  '/app.js',
-  '/manifest.webmanifest',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/vendor/three/build/three.module.js',
-  '/vendor/three/jsm/loaders/GLTFLoader.js',
-  '/vendor/three/jsm/controls/OrbitControls.js',
-  '/vendor/three/jsm/utils/BufferGeometryUtils.js',
+  './',
+  './index.html',
+  './styles.css',
+  './app.js',
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './vendor/three/build/three.module.js',
+  './vendor/three/jsm/loaders/GLTFLoader.js',
+  './vendor/three/jsm/controls/OrbitControls.js',
+  './vendor/three/jsm/utils/BufferGeometryUtils.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -33,8 +33,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Cache-first for heavy 3D model, vendor scripts, and icons
-  if (url.pathname.startsWith('/models/') || url.pathname.startsWith('/vendor/') || url.pathname.startsWith('/icons/')) {
+  if (url.pathname.includes('/models/') || url.pathname.includes('/vendor/') || url.pathname.includes('/icons/')) {
     event.respondWith(
       caches.match(req).then((cached) => {
         if (cached) return cached;
@@ -50,7 +49,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first with offline cache fallback for HTML/CSS/JS
   event.respondWith(
     fetch(req)
       .then((res) => {
@@ -60,6 +58,6 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match('/index.html')))
+      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
   );
 });

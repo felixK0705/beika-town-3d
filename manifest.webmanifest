@@ -3,21 +3,21 @@
   "short_name": "米花町 3D",
   "description": "在 3D 米花町小鎮自由散步、探索帝丹小學、工藤新一的家、阿笠博士的家、毛利偵探事務所與米花百貨，支援日景與藍調夜景切換。",
   "lang": "zh-Hant",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0d172a",
   "theme_color": "#162642",
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
