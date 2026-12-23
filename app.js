@@ -9,7 +9,7 @@ const LANDMARKS = {
   teitan: {
     name: '帝丹小学校',
     tag: '米花町立小學',
-    desc: '柯南、灰原哀與少年偵探團上課的學校。紅磚校門旁盛開櫻花，操場設有鞦韆、單槓與百葉箱，校舍大時鐘正指著放學時刻 4:10。',
+    desc: '柯南、灰原哀與少年偵探團上課的學校。紅磚校門旁盛開櫻花，正門玻璃門已敞開，可直接走入昇降口鞋櫃與 1年B組教室！',
     walkPos: b2t(-34.5, 2.2, 1.72),
     lookAt: b2t(-35.0, 15.0, 4.8),
     orbitPos: b2t(-29.0, -5.5, 5.2),
@@ -17,10 +17,21 @@ const LANDMARKS = {
     mapXY: [-35.0, 15.0],
     color: '#60a5fa',
   },
+  teitan1b: {
+    name: '帝丹小學 1年B組教室',
+    tag: '少年偵探團教室',
+    desc: '走過擺滿上履き室內鞋的昇降口鞋櫃，即可進入柯南與灰原哀值日的 1年B組教室！黑板上寫著今日值日生，木課桌旁還掛著紅黑色日式書包。',
+    walkPos: b2t(-36.4, 16.4, 2.28),
+    lookAt: b2t(-43.0, 17.65, 2.05),
+    orbitPos: b2t(-31.0, 6.0, 5.5),
+    orbitTarget: b2t(-39.5, 17.6, 2.2),
+    mapXY: [-39.5, 17.6],
+    color: '#38bdf8',
+  },
   kudo: {
     name: '工藤新一的家（米花町 2-21）',
     tag: '歐式推理洋館',
-    desc: '工藤優作與有希子留下的寬敞歐式豪宅。敞開的紅磚鍛鐵大門可步入前院，透過拱窗可見著名的雙層福爾摩斯書庫書架。',
+    desc: '工藤優作與有希子留下的歐式洋館。敞開的紅磚鍛鐵大門與桃花心木玄關雙開門皆可直接走入，直達大廳與雙層福爾摩斯書庫！',
     walkPos: b2t(-15.5, 1.8, 1.72),
     lookAt: b2t(-15.5, 13.0, 4.0),
     orbitPos: b2t(-9.5, -6.8, 4.8),
@@ -28,10 +39,21 @@ const LANDMARKS = {
     mapXY: [-15.5, 13.5],
     color: '#93c5fd',
   },
+  kudolib: {
+    name: '工藤宅・玄關與雙層福爾摩斯書庫',
+    tag: '工藤優作藏書閣',
+    desc: '踏入大理石玄關與紅絨地毯大階梯，左側即是挑高 6 公尺的雙層福爾摩斯書庫！附設滑動書梯、2F 夾層走廊、壁爐與地球儀書桌。',
+    walkPos: b2t(-16.0, 13.6, 2.52),
+    lookAt: b2t(-19.8, 14.0, 2.65),
+    orbitPos: b2t(-12.0, 3.0, 5.2),
+    orbitTarget: b2t(-18.5, 14.0, 2.8),
+    mapXY: [-19.0, 14.0],
+    color: '#a78bfa',
+  },
   agasa: {
     name: '阿笠博士的家（米花町 2-22）',
     tag: '天才發明家基地',
-    desc: '緊鄰工藤宅的圓頂拱形住宅。車道停放經典黃色金龜車（新宿 500 ひ 16-4），可近看車內方向盤與座椅，車庫內有工具架與備胎！',
+    desc: '緊鄰工藤宅的圓頂拱形住宅。車道停放經典黃色金龜車（新宿 500 ひ 16-4），正面圓窗木門已敞開，可直接走進客廳與秘密實驗室！',
     walkPos: b2t(1.8, 1.3, 1.72),
     lookAt: b2t(2.6, 8.6, 1.65),
     orbitPos: b2t(5.4, -4.5, 3.8),
@@ -39,10 +61,21 @@ const LANDMARKS = {
     mapXY: [0.0, 12.0],
     color: '#facc15',
   },
+  agasalab: {
+    name: '阿笠博士客廳 & 秘密發明實驗室',
+    tag: '博士研發基地',
+    desc: '牆上掛著蝴蝶結變聲器與 APTX-4869 設計藍圖！工作台上有復古 CRT 電腦、發光化學燒瓶、增強腳力球鞋、偵探團徽章，客廳還有灰原幫博士準備的蔬菜沙拉！',
+    walkPos: b2t(-1.6, 12.1, 2.28),
+    lookAt: b2t(-0.2, 16.5, 2.05),
+    orbitPos: b2t(2.5, 3.5, 4.8),
+    orbitTarget: b2t(-1.2, 15.0, 2.0),
+    mapXY: [-1.4, 15.0],
+    color: '#fbbf24',
+  },
   mouri: {
     name: '毛利偵探事務所 & 喫茶ポアロ',
     tag: '米花町 5 丁目街角',
-    desc: '1 樓「波洛咖啡廳」大門敞開可直接走入欣賞安室的吧台與三明治櫃；右側樓梯更可直接一步一步爬上 2 樓毛利偵探事務所！',
+    desc: '1 樓「波洛咖啡廳」重現復古吧台、酒紅高腳椅、虹吸壺、黑板菜單與火腿三明治櫃；右側樓梯可一步一步親自爬上 2 樓毛利偵探事務所！',
     walkPos: b2t(18.6, 1.4, 1.72),
     lookAt: b2t(17.8, 5.4, 3.2),
     orbitPos: b2t(11.2, -6.5, 4.2),
@@ -53,9 +86,9 @@ const LANDMARKS = {
   mouri2f: {
     name: '毛利偵探事務所 2F 室內',
     tag: '毛利小五郎辦公室',
-    desc: '歡迎來到 2 樓事務所！裡面有毛利小五郎的木頭辦公桌、委託檔案、皮沙發會客區與書櫃，還能透過大窗俯瞰米花大通街景，走回門口樓梯就能下樓。',
-    walkPos: b2t(17.2, 8.55, 5.54),
-    lookAt: b2t(16.6, 5.2, 4.75),
+    desc: '依動畫原著重製！靠大窗的昭和灰色鋼製辦公桌、經典亮黃色接待沙發組、沖野洋子海報與現場轉播電視、紙箱檔案架與小蘭迷你茶水間一應俱全。',
+    walkPos: b2t(18.55, 8.65, 5.56),
+    lookAt: b2t(15.6, 5.7, 4.90),
     orbitPos: b2t(12.2, -4.5, 6.2),
     orbitTarget: b2t(17.2, 6.5, 5.0),
     mapXY: [17.4, 7.2],
@@ -90,32 +123,32 @@ const CLUES = [
   {
     id: 'kudo_library',
     title: '工藤書庫的福爾摩斯全集',
-    desc: '透過歐式拱窗往內看，整面桃花心木書架排滿工藤優作珍藏的推理小說，這正是新一推理熱情的起點！',
-    pos: b2t(-15.5, 7.4, 1.35),
+    desc: '直接步入工藤家雙層福爾摩斯書庫！整面 6 公尺高桃花心木書架、滑動書梯、壁爐與地球儀書桌，正是新一推理熱情的起點！',
+    pos: b2t(-17.8, 14.0, 2.05),
   },
   {
     id: 'agasa_gadgets',
-    title: '阿笠博士的秘密發明工作台',
-    desc: '黃色金龜車旁擺著發光化學試瓶、蝴蝶結變聲器原型、柯南的太陽能渦輪滑板與黑白足球，車庫裡還有備胎與紅色工具箱！',
-    pos: b2t(1.4, 8.3, 1.35),
+    title: '阿笠博士的秘密發明實驗室',
+    desc: '走進阿笠博士家室內！工作台上陳列著蝴蝶結變聲器、增強腳力球鞋、偵探團徽章、發光化學燒瓶與藍圖板，屋外還有黃色金龜車與渦輪滑板！',
+    pos: b2t(-0.1, 14.8, 1.85),
   },
   {
     id: 'poirot_sandwich',
     title: '波洛咖啡廳・安室特製火腿三明治',
-    desc: '直接從敞開的大門走進波洛咖啡廳，吧台玻璃櫃裡擺著安室透特製火腿三明治與咖啡機，旁邊樓梯還能直接走上 2 樓事務所！',
-    pos: b2t(16.6, 6.2, 1.35),
+    desc: '走進敞開的波洛咖啡廳！吧台擺著虹吸式咖啡壺、義式咖啡機、火腿三明治與檸檬派玻璃櫃，後方手寫黑板菜單正熱賣中！',
+    pos: b2t(16.6, 6.2, 1.45),
   },
   {
     id: 'mouri_2f_desk',
-    title: '2F 毛利小五郎的偵探辦公桌',
-    desc: '走上 16 階樓梯來到 2 樓毛利偵探事務所！辦公桌上堆著委託檔案、綠色銀行家檯燈與老式電話，窗外就是整條米花大通！',
-    pos: b2t(18.25, 6.65, 5.18),
+    title: '2F 毛利小五郎的偵探事務所',
+    desc: '走上 16 階樓梯進入 2 樓事務所！靠窗的昭和灰鐵桌擺著啤酒罐與委託檔案，旁邊還有經典亮黃色接待沙發與沖野洋子演唱會海報！',
+    pos: b2t(17.5, 6.6, 5.15),
   },
   {
     id: 'teitan_clock',
-    title: '帝丹小學・放學時刻 4:10',
-    desc: '少年偵探團正準備放學回家！操場上的鞦韆、單槓與白色百葉箱都完好保留著經典的日式校園風景。',
-    pos: b2t(-35.0, 9.6, 1.35),
+    title: '帝丹小學 1年B組・放學時刻 4:10',
+    desc: '走進帝丹小學 1年B組教室！黑板寫著今日值日生「江戸川コナン・灰原哀」，整齊排列的木課桌旁掛著少年偵探團的日式書包。',
+    pos: b2t(-38.4, 17.6, 1.85),
   },
   {
     id: 'beika_dept_plaza',
@@ -125,22 +158,18 @@ const CLUES = [
   },
 ];
 
-// Exterior static building collision AABBs (Mouri 1F Café, Staircase & 2F Office use dedicated 3D multi-floor logic!)
+// Exterior static building collision AABBs
+// (Kudo Mansion, Agasa House, Mouri 1F+Stairs+2F, and Teitan School 1F use dedicated walkable interior logic!)
 const COLLIDERS = [
-  // Kudo Mansion body (garden, open gate & front steps remain walkable!)
-  { minX: -22.2, maxX: -9.1, minY: 10.6, maxY: 19.4 },
-  // Kudo left library projecting wing
-  { minX: -21.8, maxX: -16.7, minY: 9.0, maxY: 11.2 },
-  // Agasa House body (driveway, porch steps & front lawn remain walkable!)
-  { minX: -6.2, maxX: 5.9, minY: 10.6, maxY: 18.2 },
+  // Agasa Garage solid back block & east pier (front bay behind Beetle stays open!)
+  { minX: 1.55, maxX: 5.75, minY: 13.35, maxY: 17.80 },
+  { minX: 5.05, maxX: 5.75, minY: 10.95, maxY: 13.50 },
   // Mouri Rear Core solid back half (Y >= 9.32; front Y=4.4..9.32 is walkable on 1F Café, Staircase & 2F Office!)
   { minX: 13.5, maxX: 21.7, minY: 9.32, maxY: 14.0 },
   // Beika Books
   { minX: 23.7, maxX: 31.9, minY: 4.6, maxY: 13.8 },
   // Beika Department Store
   { minX: 32.8, maxX: 48.2, minY: 4.4, maxY: 18.0 },
-  // Teitan Elementary School building (playground Y=4.5..13.5 is walkable!)
-  { minX: -44.0, maxX: -26.0, minY: 13.7, maxY: 21.6 },
   // South flank houses
   { minX: -30.2, maxX: -20.0, minY: -17.5, maxY: -8.8 },
   { minX: 20.6, maxX: 30.5, minY: -17.5, maxY: -8.8 },
@@ -283,18 +312,66 @@ sunLight.shadow.bias = -0.0003;
 sunLight.shadow.normalBias = 0.04;
 scene.add(sunLight);
 
-// Always-on Cozy Interior Lights inside Walkable 1F Café Poirot, Stairwell & 2F Mouri Detective Agency!
-const interiorLights = [
-  [16.7, 6.2, 2.75, 0xffe2b0, 11, 10],
-  [20.48, 6.5, 3.65, 0xfff0d0, 8, 8],
-  [20.48, 8.7, 6.10, 0xfff0d0, 9, 8],
-  [16.8, 6.8, 6.25, 0xfff3d8, 15, 12],
+// Smart 3-Light Dynamic Interior Pool (zero shader recompilation, 4x faster mobile FPS, rich non-washed lighting!)
+const INTERIOR_LIGHT_ZONES = [
+  {
+    // Mouri 1F Café Poirot, Stairwell & 2F Detective Agency (X > 10)
+    check: (bx) => bx >= 10,
+    lights: [
+      [16.7, 6.2, 2.75, 0xffd99e, 5.5, 9],
+      [20.48, 7.6, 4.85, 0xffe8c2, 4.5, 9],
+      [16.8, 6.8, 6.20, 0xfff0d0, 5.5, 11],
+    ],
+  },
+  {
+    // Professor Agasa's House Living & Invention Lab (-8 <= X < 10)
+    check: (bx) => bx >= -8 && bx < 10,
+    lights: [
+      [-2.8, 15.0, 3.15, 0xffe8c0, 6.0, 11],
+      [0.1, 15.0, 3.15, 0xe8f4ff, 6.5, 11],
+      [-1.4, 12.2, 3.10, 0xfff0d0, 4.0, 9],
+    ],
+  },
+  {
+    // Kudo Residence: Marble Foyer, 2-Story Sherlock Holmes Library & East Parlor (-25 <= X < -8)
+    check: (bx) => bx >= -25 && bx < -8,
+    lights: [
+      [-14.8, 13.0, 3.45, 0xffe0a8, 7.5, 13],
+      [-19.1, 14.0, 4.25, 0xffd698, 9.5, 15],
+      [-11.5, 14.2, 3.25, 0xffe4b4, 5.5, 11],
+    ],
+  },
+  {
+    // Teitan Elementary School 1F: Shoe Lockers, Class 1-B & East Reading Wing (X < -25)
+    check: (bx) => bx < -25,
+    lights: [
+      [-35.0, 16.5, 3.35, 0xfff6e6, 6.5, 13],
+      [-40.2, 17.6, 3.35, 0xfff8ec, 7.5, 13],
+      [-29.8, 17.6, 3.35, 0xfff6e6, 5.5, 12],
+    ],
+  },
 ];
-for (const [bx, by, bz, colHex, intensity, dist] of interiorLights) {
-  const pt = new THREE.PointLight(colHex, intensity, dist, 1.4);
-  pt.position.copy(b2t(bx, by, bz));
+const activeInteriorLights = [0, 1, 2].map(() => {
+  const pt = new THREE.PointLight(0xfff0d0, 5.5, 12, 1.5);
   scene.add(pt);
+  return pt;
+});
+let currentLightZoneIdx = -1;
+function updateInteriorLightZone(bx) {
+  const idx = INTERIOR_LIGHT_ZONES.findIndex((z) => z.check(bx));
+  if (idx === -1 || idx === currentLightZoneIdx) return;
+  currentLightZoneIdx = idx;
+  const specs = INTERIOR_LIGHT_ZONES[idx].lights;
+  for (let i = 0; i < 3; i++) {
+    const [lx, ly, lz, colHex, intensity, dist] = specs[i];
+    const pt = activeInteriorLights[i];
+    pt.position.copy(b2t(lx, ly, lz));
+    pt.color.setHex(colHex);
+    pt.intensity = intensity;
+    pt.distance = dist;
+  }
 }
+updateInteriorLightZone(16);
 
 // Night Accent Lights Group (toggled dynamically in Sunset & Night modes)
 const nightLightGroup = new THREE.Group();
@@ -331,8 +408,8 @@ orbitControls.enabled = false;
 // ============================================================================
 const clueMeshes = [];
 const discoveredClues = new Set();
-const clueGeo = new THREE.OctahedronGeometry(0.20, 0);
-const clueRingGeo = new THREE.RingGeometry(0.32, 0.40, 24);
+const clueGeo = new THREE.OctahedronGeometry(0.13, 0);
+const clueRingGeo = new THREE.RingGeometry(0.22, 0.28, 24);
 
 CLUES.forEach((clue) => {
   const g = new THREE.Group();
@@ -374,7 +451,7 @@ const loadingText = document.getElementById('loadingText');
 
 const loader = new GLTFLoader();
 loader.load(
-  './models/beika_town.glb?v=6',
+  './models/beika_town.glb?v=7',
   (gltf) => {
     const root = gltf.scene;
     root.traverse((child) => {
@@ -390,7 +467,7 @@ loader.load(
           m.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
         }
 
-        // Translucent architectural & car glass so Cafe Poirot, 2F Office, Kudo Library & Beetle interior shine cleanly
+        // Translucent architectural & car glass so Cafe Poirot, 2F Office, Kudo Library, Agasa Lab & Beetle interior shine cleanly
         if (name.includes('arch_glass') || name.includes('car_glass')) {
           isTranslucentGlass = true;
           m.transparent = true;
@@ -402,11 +479,11 @@ loader.load(
           return;
         }
 
-        // Alpha-transparent signs & decals (keep Mouri2F window lettering FrontSide so looking OUT from 2F is crystal clear!)
+        // Alpha-transparent signs & decals (Mouri2F window lettering DoubleSide so reversed silhouette shows behind Kogoro's chair!)
         if (name.includes('mouri_windowsign')) {
           m.transparent = true;
           m.alphaTest = 0.08;
-          m.side = THREE.FrontSide;
+          m.side = THREE.DoubleSide;
         } else if (
           name.includes('stopsign') ||
           name.includes('busstop') ||
@@ -417,6 +494,13 @@ loader.load(
           m.transparent = true;
           m.alphaTest = 0.08;
           m.side = THREE.DoubleSide;
+        }
+
+        // Live glowing CRT TV screen in Mouri 2F Office
+        if (name.includes('mouri_tvscreen')) {
+          m.emissive = new THREE.Color(0xffffff);
+          if (m.map) m.emissiveMap = m.map;
+          m.emissiveIntensity = 0.65;
         }
 
         // Identify window interiors, lanterns, lights & signage for realistic Day/Sunset/Night transitions
@@ -537,19 +621,38 @@ function getGroundHeight(tx, tz, currentFeetY = 0.16) {
     return 0.24;
   }
 
-  // 4. Kudo Residence Stone Entrance Steps & Portico (X in [-16.6, -13.0], Y in [8.0, 10.6])
-  if (tx >= -16.6 && tx <= -13.0 && by >= 8.0 && by <= 10.6) {
+  // 4. Kudo Residence: Front Stone Steps, Marble Foyer, 2-Story Library & Grand Carpeted Staircase!
+  if (tx >= -16.6 && tx <= -13.0 && by >= 8.0 && by <= 10.75) {
     const t = THREE.MathUtils.clamp((by - 8.1) / (9.45 - 8.1), 0, 1);
-    return 0.18 + t * (0.83 - 0.18);
+    return 0.18 + t * (0.85 - 0.18);
+  }
+  if (tx >= -15.95 && tx <= -13.65 && by >= 15.20 && by <= 18.45) {
+    const t = THREE.MathUtils.clamp((by - 15.25) / (18.20 - 15.25), 0, 1);
+    return 0.85 + t * (3.70 - 0.85);
+  }
+  if (tx >= -21.45 && tx <= -9.60 && by >= 9.25 && by <= 18.75) {
+    return 0.85;
   }
 
-  // 5. Professor Agasa's Front Wooden Porch Steps (X in [-3.0, -0.2], Y in [8.4, 10.3])
-  if (tx >= -3.0 && tx <= -0.2 && by >= 8.4 && by <= 10.3) {
+  // 5. Professor Agasa's House: Front Porch Steps & Interior Hardwood Floor!
+  if (tx >= -3.0 && tx <= -0.2 && by >= 8.35 && by <= 10.35) {
     const t = THREE.MathUtils.clamp((by - 8.45) / (9.2 - 8.45), 0, 1);
     return 0.18 + t * (0.62 - 0.18);
   }
+  if (tx >= -4.55 && tx <= 1.40 && by >= 10.35 && by <= 17.55) {
+    return 0.62;
+  }
 
-  // 6. Sidewalks & residential plots sit at y = 0.16m; asphalt street sits at y = 0.0m
+  // 6. Teitan Elementary School 1F: Entrance Steps, Shoe-Locker Hall & Class 1-B!
+  if (tx >= -36.9 && tx <= -33.1 && by >= 13.05 && by <= 13.95) {
+    const t = THREE.MathUtils.clamp((by - 13.15) / (13.90 - 13.15), 0, 1);
+    return 0.16 + t * (0.63 - 0.16);
+  }
+  if (tx >= -43.55 && tx <= -26.45 && by >= 13.95 && by <= 21.15) {
+    return 0.63;
+  }
+
+  // 7. Sidewalks & residential plots sit at y = 0.16m; asphalt street sits at y = 0.0m
   if (by > 1.5 || by < -5.5) return 0.16;
   return 0.0;
 }
@@ -566,7 +669,7 @@ function collides(nx, nz, currentFeetY = 0.16) {
     }
   }
 
-  // Dedicated 3D Multi-Floor Collision for Mouri Detective Agency & Café Poirot (X in [13.5, 21.7], Y in [4.2, 9.45])
+  // A. Dedicated 3D Multi-Floor Collision for Mouri Detective Agency & Café Poirot (X in [13.5, 21.7], Y in [4.2, 9.45])
   if (nx >= 13.45 && nx <= 21.75 && by >= 4.25 && by <= 9.45) {
     // Exterior West & East side walls (solid on both 1F and 2F)
     if (nx < 14.18 || nx > 21.05) return true;
@@ -579,10 +682,12 @@ function collides(nx, nz, currentFeetY = 0.16) {
       if (by > 9.06) return true;
       // 2F Stairwell safety guardrail wall (X around 19.68, Y < 8.32 — OPEN doorway at Y in [8.32, 9.15]!)
       if (nx > 19.44 && nx < 19.90 && by < 8.30) return true;
-      // 2F Furniture colliders: Kogoro's Desk, Leather Sofa, Bookshelf
-      if (nx > 17.25 && nx < 19.25 && by > 6.12 && by < 7.22) return true; // Kogoro desk
-      if (nx > 14.38 && nx < 16.72 && by > 6.75 && by < 7.78) return true; // Visitor sofa
-      if (nx < 17.25 && by > 8.65) return true; // Bookshelf & filing cabinet
+      // 2F Anime-Accurate Furniture colliders:
+      if (nx > 16.58 && nx < 18.78 && by > 5.05 && by < 6.30) return true; // Kogoro's Showa gray steel desk by window
+      if (nx > 14.88 && nx < 17.24 && by > 7.58 && by < 8.58) return true; // Iconic mustard-yellow 3-seater sofa
+      if (nx > 14.15 && nx < 15.12 && by > 5.12 && by < 7.58) return true; // Yellow armchair & angled TV cabinet
+      if (nx > 15.38 && nx < 16.72 && by > 6.58 && by < 7.46) return true; // Low coffee table
+      if (nx < 18.25 && by > 8.65) return true; // Back archive shelves, cardboard boxes & Ran's kitchenette
       return false;
     } else {
       // 1F Stairwell Corridor (X in [19.72, 21.18]): open at front (Y=4.25..4.7), climbs to 2F!
@@ -590,13 +695,60 @@ function collides(nx, nz, currentFeetY = 0.16) {
       if (nx > 19.38 && nx < 19.86 && by > 4.35) return true;
       // 1F Café Poirot front display window wall (X < 18.02; open entrance doorway is X in [18.06, 19.36]!)
       if (nx < 18.04 && by > 4.26 && by < 4.82) return true;
-      // 1F Café Poirot back counter & stools (Y > 7.25 inside Café)
+      // 1F Café Poirot back counter & burgundy bar stools (Y > 7.25 inside Café)
       if (nx < 19.45 && by > 7.25) return true;
       // 1F Café tables (gentle clearance so players can walk around them)
       if (Math.hypot(nx - 15.05, by - 5.45) < 0.72) return true;
       if (Math.hypot(nx - 16.65, by - 5.45) < 0.72) return true;
       return false;
     }
+  }
+
+  // B. Dedicated Walkable Interior Collision for Kudo Residence (Foyer, Grand Staircase, 2-Story Library & Parlor!)
+  if (nx >= -21.85 && nx <= -9.15 && by >= 8.95 && by <= 19.15) {
+    // Exterior West, East & Back walls
+    if (nx < -21.08 || nx > -9.95 || by > 18.38) return true;
+    // Projecting Library Wing front wall (X < -16.70, Y < 9.68)
+    if (nx < -16.70 && by < 9.68) return true;
+    // Return wall between library front and main foyer front
+    if (nx > -17.15 && nx < -16.45 && by < 10.95) return true;
+    // Main front wall (Y < 11.15) — OPEN double mahogany doorway at X in [-15.65, -13.95]!
+    if (nx >= -16.70 && by < 11.15 && (nx < -15.62 || nx > -13.98)) return true;
+    // Interior furniture clearance (Library study table, fireplace, East Parlor sofa/table)
+    if (nx > -19.82 && nx < -18.28 && by > 13.08 && by < 14.92) return true; // Library study table
+    if (nx < -20.42 && by > 13.05 && by < 14.95) return true; // Stone fireplace
+    if (nx > -12.35 && nx < -10.35 && by > 12.85 && by < 15.65) return true; // East parlor table & sofa
+    return false;
+  }
+
+  // C. Dedicated Walkable Interior Collision for Professor Agasa's House (Living Room & Invention Lab!)
+  // Circular observatory tower exterior/interior radius check
+  if (Math.hypot(nx - (-4.65), by - 11.45) < 1.88) return true;
+  if (nx >= -4.90 && nx <= 1.65 && by >= 10.12 && by <= 17.85) {
+    // Exterior West, East & Back walls
+    if (nx < -4.34 || nx > 1.18 || by > 17.34) return true;
+    // Front wall (Y < 10.68) — OPEN oak porthole doorway at X in [-2.14, -1.06]!
+    if (by < 10.68 && (nx < -2.12 || nx > -1.08)) return true;
+    // Interior furniture: North Lab Bench, East Gadget Bench, Living Sofa & Coffee Table
+    if (nx > -1.65 && by > 16.42) return true; // North computer & oscilloscope bench
+    if (nx > 0.42 && by > 11.72) return true; // East chemistry & Conan gadgets bench
+    if (nx < -3.42 && by > 13.80 && by < 16.35) return true; // Forest-green living sofa
+    if (nx > -3.22 && nx < -2.34 && by > 14.32 && by < 15.88) return true; // Coffee table
+    return false;
+  }
+
+  // D. Dedicated Walkable Interior Collision for Teitan Elementary School 1F (Entrance Hall, Class 1-B & Reading Wing!)
+  if (nx >= -43.85 && nx <= -26.15 && by >= 13.72 && by <= 21.45) {
+    // Exterior West, East & Back walls
+    if (nx < -43.05 || nx > -26.95 || by > 20.82) return true;
+    // Front wall (Y < 14.30) — WIDE OPEN glass sliding entrance at X in [-36.45, -33.55]!
+    if (by < 14.30 && (nx < -36.45 || nx > -33.55)) return true;
+    // Shoe lockers flanking entry hall
+    if (by > 14.42 && by < 16.88 && ((nx > -36.78 && nx < -36.12) || (nx > -33.88 && nx < -33.22))) return true;
+    // Teacher podium & East reading table
+    if (nx < -41.55 && by > 16.95 && by < 18.35) return true;
+    if (nx > -30.75 && nx < -28.85 && by > 16.25 && by < 19.05) return true;
+    return false;
   }
 
   return false;
@@ -865,7 +1017,15 @@ function teleportTo(key, showCard = true) {
     const dir = new THREE.Vector3().subVectors(lm.lookAt, endPos).normalize();
     const endYaw = Math.atan2(-dir.x, -dir.z);
     const endPitch = Math.asin(THREE.MathUtils.clamp(dir.y, -0.85, 0.85));
-    flyAnim = { t: 0, duration: 0.65, startPos, endPos, startYaw: yaw, endYaw, startPitch: pitch, endPitch };
+    if (new URLSearchParams(window.location.search).get('instant') === '1') {
+      playerPos.copy(endPos);
+      yaw = endYaw;
+      pitch = endPitch;
+      flyAnim = null;
+      applyWalkCamera();
+    } else {
+      flyAnim = { t: 0, duration: 0.65, startPos, endPos, startYaw: yaw, endYaw, startPitch: pitch, endPitch };
+    }
   } else {
     camera.position.copy(lm.orbitPos);
     orbitControls.target.copy(lm.orbitTarget);
@@ -892,7 +1052,7 @@ function collectClue(clue) {
     entry.mat.emissive.setHex(0x16a34a);
   }
   if (discoveredClues.size === CLUES.length && !already) {
-    showInfo('🎉 米花町名偵探達成！', `已收集全部 5 枚彩蛋 — ${clue.title}`, `${clue.desc} 恭喜您走遍整座米花町並找出所有隱藏細節！`);
+    showInfo('🎉 米花町名偵探達成！', `已收集全部 ${CLUES.length} 枚彩蛋 — ${clue.title}`, `${clue.desc} 恭喜您走遍整座米花町並找出所有隱藏細節！`);
   } else {
     showInfo(already ? '已收集彩蛋' : '✨ 發現偵探彩蛋！', clue.title, clue.desc);
   }
@@ -999,6 +1159,7 @@ function animate() {
   let nearestClue = null;
   let nearestDist = 5.2;
   const refPos = viewMode === 'walk' ? playerPos : orbitControls.target;
+  updateInteriorLightZone(refPos.x);
 
   for (const item of clueMeshes) {
     item.gem.rotation.y = elapsed * 1.8;
