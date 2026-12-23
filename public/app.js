@@ -141,22 +141,27 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.88;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0xbfd4ec, 0.0055);
+scene.fog = new THREE.FogExp2(0xc4d8ee, 0.0038);
 
-const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.12, 420);
+const initFov = window.innerWidth / window.innerHeight < 0.85 ? 68 : 56;
+const camera = new THREE.PerspectiveCamera(initFov, window.innerWidth / window.innerHeight, 0.12, 420);
 
-// Sky gradient dome shader (instant Day / Sunset / Blue-Hour Night transitions)
+// Sky gradient dome shader (anime azure sky + soft procedural clouds / night stars)
 const skyUniforms = {
-  topColor: { value: new THREE.Color(0x3a6fb5) },
-  midColor: { value: new THREE.Color(0x8bb9e6) },
-  bottomColor: { value: new THREE.Color(0xead9be) },
+  topColor: { value: new THREE.Color(0x458be0) },
+  midColor: { value: new THREE.Color(0x96d0fa) },
+  bottomColor: { value: new THREE.Color(0xf6ecdc) },
+  cloudColor: { value: new THREE.Color(0xffffff) },
+  cloudStrength: { value: 0.55 },
+  starStrength: { value: 0.0 },
 };
-const skyGeo = new THREE.SphereGeometry(260, 24, 16);
+const skyGeo = new THREE.SphereGeometry(260, 28, 18);
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide,
   depthWrite: false,
@@ -173,13 +178,54 @@ const skyMat = new THREE.ShaderMaterial({
     uniform vec3 topColor;
     uniform vec3 midColor;
     uniform vec3 bottomColor;
+    uniform vec3 cloudColor;
+    uniform float cloudStrength;
+    uniform float starStrength;
     varying vec3 vWorldPos;
+
+    float hash(vec2 p) {
+      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+    }
+    float noise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+        u.y
+      );
+    }
+    float fbm(vec2 p) {
+      float v = 0.0;
+      float a = 0.5;
+      for (int i = 0; i < 4; i++) {
+        v += a * noise(p);
+        p = p * 2.02 + vec2(17.3, 9.2);
+        a *= 0.5;
+      }
+      return v;
+    }
+
     void main() {
-      float h = normalize(vWorldPos).y;
+      vec3 dir = normalize(vWorldPos);
+      float h = dir.y;
       vec3 col = h > 0.0
-        ? mix(midColor, topColor, pow(clamp(h, 0.0, 1.0), 0.65))
+        ? mix(midColor, topColor, pow(clamp(h, 0.0, 1.0), 0.58))
         : mix(midColor, bottomColor, clamp(-h * 4.0, 0.0, 1.0));
-      col = mix(bottomColor, col, smoothstep(-0.04, 0.14, h));
+      col = mix(bottomColor, col, smoothstep(-0.04, 0.16, h));
+
+      if (h > 0.06 && cloudStrength > 0.01) {
+        vec2 uv = dir.xz / (h + 0.28) * 1.15;
+        float c = fbm(uv + vec2(2.4, -1.7));
+        float mask = smoothstep(0.54, 0.78, c) * smoothstep(0.06, 0.24, h) * (1.0 - smoothstep(0.65, 0.96, h));
+        col = mix(col, cloudColor, mask * cloudStrength);
+      }
+      if (h > 0.08 && starStrength > 0.01) {
+        vec2 suv = floor((dir.xz / (h + 0.35)) * 180.0);
+        float st = step(0.9965, hash(suv)) * smoothstep(0.08, 0.35, h);
+        col += vec3(0.85, 0.92, 1.0) * st * starStrength;
+      }
       gl_FragColor = vec4(col, 1.0);
     }
   `,
@@ -187,21 +233,35 @@ const skyMat = new THREE.ShaderMaterial({
 const skyMesh = new THREE.Mesh(skyGeo, skyMat);
 scene.add(skyMesh);
 
-// Lighting Rig
-const hemiLight = new THREE.HemisphereLight(0xdceeff, 0x5c5346, 0.95);
+// Build a soft procedural PMREM sky environment map so glossy paint, chrome & glass look rich!
+const pmremGen = new THREE.PMREMGenerator(renderer);
+let envRenderTarget = null;
+function updateSkyEnvironment() {
+  const envScene = new THREE.Scene();
+  const envDome = new THREE.Mesh(new THREE.SphereGeometry(40, 16, 12), skyMat);
+  envScene.add(envDome);
+  if (envRenderTarget) envRenderTarget.dispose();
+  envRenderTarget = pmremGen.fromScene(envScene, 0.04);
+  scene.environment = envRenderTarget.texture;
+  scene.environmentIntensity = 0.55;
+}
+
+// Lighting Rig (calibrated for rich color saturation and crisp architectural shadows)
+const hemiLight = new THREE.HemisphereLight(0xcfe4ff, 0x4f463c, 0.68);
 scene.add(hemiLight);
 
-const sunLight = new THREE.DirectionalLight(0xfff1d6, 2.35);
+const sunLight = new THREE.DirectionalLight(0xfff0d4, 1.85);
 sunLight.position.set(-48, 38, 42);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(2048, 2048);
 sunLight.shadow.camera.near = 10;
-sunLight.shadow.camera.far = 170;
-sunLight.shadow.camera.left = -58;
-sunLight.shadow.camera.right = 58;
-sunLight.shadow.camera.top = 48;
-sunLight.shadow.camera.bottom = -48;
-sunLight.shadow.bias = -0.0005;
+sunLight.shadow.camera.far = 175;
+sunLight.shadow.camera.left = -60;
+sunLight.shadow.camera.right = 60;
+sunLight.shadow.camera.top = 50;
+sunLight.shadow.camera.bottom = -50;
+sunLight.shadow.bias = -0.0003;
+sunLight.shadow.normalBias = 0.04;
 scene.add(sunLight);
 
 // Night Accent Lights Group (toggled dynamically in Sunset & Night modes)
@@ -209,13 +269,13 @@ const nightLightGroup = new THREE.Group();
 const nightPointSpecs = [
   [-35.0, 2.2, 6.2, 0xffd28c, 22, 24],
   [-25.0, 1.2, 6.2, 0xffd28c, 20, 24],
-  [-15.5, 4.2, 3.6, 0xffc670, 18, 18], // Kudo Gate
+  [-15.5, 4.2, 3.6, 0xffc670, 18, 18],
   [-6.3, 1.2, 6.2, 0xffd28c, 22, 24],
-  [3.4, 5.2, 1.3, 0xfff3c4, 15, 14],   // Agasa Beetle headlights
+  [3.4, 5.2, 1.3, 0xfff3c4, 16, 14],
   [13.2, 1.2, 6.2, 0xffd28c, 24, 24],
-  [16.8, 3.4, 2.8, 0xffbe64, 22, 16],  // Cafe Poirot spill
-  [22.6, 3.8, 1.6, 0xbde8ff, 12, 12],  // Vending machines
-  [40.5, 3.0, 14.0, 0xffd48a, 34, 34], // Beika Dept Store
+  [16.8, 3.4, 2.8, 0xffbe64, 22, 16],
+  [22.6, 3.8, 1.6, 0xbde8ff, 12, 12],
+  [40.5, 3.0, 14.0, 0xffd48a, 34, 34],
 ];
 for (const [bx, by, bz, colHex, intensity, dist] of nightPointSpecs) {
   const pt = new THREE.PointLight(colHex, intensity, dist, 1.6);
@@ -282,17 +342,48 @@ const loadingText = document.getElementById('loadingText');
 
 const loader = new GLTFLoader();
 loader.load(
-  './models/beika_town.glb',
+  './models/beika_town.glb?v=4',
   (gltf) => {
     const root = gltf.scene;
     root.traverse((child) => {
       if (!child.isMesh) return;
-      child.castShadow = true;
-      child.receiveShadow = true;
       const mats = Array.isArray(child.material) ? child.material : [child.material];
+      let isTranslucentGlass = false;
       mats.forEach((m) => {
         if (!m) return;
         const name = (m.name || '').toLowerCase();
+
+        // Improve texture sharpness at oblique angles (asphalt, brick, signs)
+        if (m.map) {
+          m.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        }
+
+        // Translucent architectural & car glass so Cafe Poirot & Kudo Library interiors shine cleanly
+        if (name.includes('arch_glass') || name.includes('car_glass')) {
+          isTranslucentGlass = true;
+          m.transparent = true;
+          m.opacity = name.includes('car_glass') ? 0.38 : 0.22;
+          m.roughness = 0.08;
+          m.metalness = 0.15;
+          m.depthWrite = false;
+          m.side = THREE.DoubleSide;
+          return;
+        }
+
+        // Alpha-transparent signs & decals (prevent dark fringe & keep readable from both sides)
+        if (
+          name.includes('mouri_windowsign') ||
+          name.includes('stopsign') ||
+          name.includes('busstop') ||
+          name.includes('roadtomare') ||
+          name.includes('school_clock') ||
+          name.includes('postsym')
+        ) {
+          m.transparent = true;
+          m.alphaTest = 0.08;
+          m.side = THREE.DoubleSide;
+        }
+
         // Identify glowing signs, lanterns, bookshelves & windows for dynamic Night Mode glow
         if (
           name.includes('glow') ||
@@ -306,7 +397,7 @@ loader.load(
           name.includes('clock') ||
           name.includes('beikabooks')
         ) {
-          const baseEm = m.emissiveIntensity || 0.35;
+          const baseEm = m.emissiveIntensity || 0.30;
           if (!m.emissive || m.emissive.getHex() === 0) {
             m.emissive = new THREE.Color(0xfff0d0);
           }
@@ -316,11 +407,17 @@ loader.load(
           emissiveMaterials.push({ mat: m, dayIntensity: baseEm, isSign: !name.includes('glow') && !name.includes('light') });
         }
       });
+      child.castShadow = !isTranslucentGlass;
+      child.receiveShadow = true;
     });
     scene.add(root);
 
-    // Start player on Beika Avenue crosswalk facing Agasa's Beetle, Kudo & Mouri!
-    teleportTo('agasa', false);
+    // Place player at the iconic Beika hero view (responsive for desktop & mobile portrait!)
+    if (window.innerWidth / window.innerHeight < 0.85) {
+      setCameraLook(b2t(12.2, -6.8, 1.82), b2t(17.4, 5.4, 4.3));
+    } else {
+      setCameraLook(b2t(9.6, -6.2, 1.82), b2t(14.0, 6.2, 4.0));
+    }
     setTimeOfDay('day');
 
     progressBar.style.width = '100%';
@@ -328,7 +425,7 @@ loader.load(
     setTimeout(() => {
       loadingScreen.classList.add('fade-out');
       setTimeout(() => loadingScreen.classList.add('hidden'), 460);
-    }, 220);
+    }, 180);
   },
   (xhr) => {
     if (xhr.total > 0) {
@@ -573,61 +670,72 @@ function setTimeOfDay(preset) {
   [btnDay, btnSunset, btnNight].forEach((b) => b.classList.remove('active'));
   if (preset === 'day') {
     btnDay.classList.add('active');
-    skyUniforms.topColor.value.setHex(0x3a6fb5);
-    skyUniforms.midColor.value.setHex(0x8bb9e6);
-    skyUniforms.bottomColor.value.setHex(0xead9be);
-    scene.fog.color.setHex(0xbfd4ec);
-    scene.fog.density = 0.0042;
-    hemiLight.color.setHex(0xdceeff);
-    hemiLight.groundColor.setHex(0x5c5346);
-    hemiLight.intensity = 1.0;
-    sunLight.color.setHex(0xfff1d6);
-    sunLight.intensity = 2.4;
+    skyUniforms.topColor.value.setHex(0x458be0);
+    skyUniforms.midColor.value.setHex(0x96d0fa);
+    skyUniforms.bottomColor.value.setHex(0xf6ecdc);
+    skyUniforms.cloudColor.value.setHex(0xffffff);
+    skyUniforms.cloudStrength.value = 0.58;
+    skyUniforms.starStrength.value = 0.0;
+    scene.fog.color.setHex(0xd4e5f5);
+    scene.fog.density = 0.0028;
+    hemiLight.color.setHex(0xd6eaff);
+    hemiLight.groundColor.setHex(0x5a5045);
+    hemiLight.intensity = 0.72;
+    sunLight.color.setHex(0xfff2da);
+    sunLight.intensity = 1.9;
     sunLight.position.set(-48, 38, 42);
-    renderer.toneMappingExposure = 1.02;
+    renderer.toneMappingExposure = 0.90;
     nightLightGroup.visible = false;
     emissiveMaterials.forEach(({ mat, dayIntensity }) => {
-      mat.emissiveIntensity = Math.min(dayIntensity, 0.45);
+      mat.emissiveIntensity = Math.min(dayIntensity, 0.35);
     });
   } else if (preset === 'sunset') {
     btnSunset.classList.add('active');
-    skyUniforms.topColor.value.setHex(0x2d3566);
-    skyUniforms.midColor.value.setHex(0xc86a52);
-    skyUniforms.bottomColor.value.setHex(0xf4b266);
-    scene.fog.color.setHex(0xd48b6c);
-    scene.fog.density = 0.0055;
-    hemiLight.color.setHex(0xffc99e);
-    hemiLight.groundColor.setHex(0x46323e);
-    hemiLight.intensity = 0.78;
-    sunLight.color.setHex(0xff9d52);
-    sunLight.intensity = 2.1;
+    skyUniforms.topColor.value.setHex(0x283268);
+    skyUniforms.midColor.value.setHex(0xc9684c);
+    skyUniforms.bottomColor.value.setHex(0xf6b264);
+    skyUniforms.cloudColor.value.setHex(0xffcfa0);
+    skyUniforms.cloudStrength.value = 0.48;
+    skyUniforms.starStrength.value = 0.15;
+    scene.fog.color.setHex(0xc97e60);
+    scene.fog.density = 0.0045;
+    hemiLight.color.setHex(0xffc394);
+    hemiLight.groundColor.setHex(0x3e2c36);
+    hemiLight.intensity = 0.58;
+    sunLight.color.setHex(0xff9448);
+    sunLight.intensity = 1.75;
     sunLight.position.set(-64, 14, 34);
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 0.92;
     nightLightGroup.visible = true;
-    nightLightGroup.children.forEach((l) => (l.intensity = 12));
+    nightLightGroup.children.forEach((l) => (l.intensity = 11));
     emissiveMaterials.forEach(({ mat, isSign }) => {
-      mat.emissiveIntensity = isSign ? 0.9 : 1.3;
+      mat.emissiveIntensity = isSign ? 0.85 : 1.25;
     });
   } else {
     btnNight.classList.add('active');
-    skyUniforms.topColor.value.setHex(0x09132b);
-    skyUniforms.midColor.value.setHex(0x16274d);
-    skyUniforms.bottomColor.value.setHex(0x2a2644);
-    scene.fog.color.setHex(0x131d36);
-    scene.fog.density = 0.0068;
-    hemiLight.color.setHex(0x5876b5);
-    hemiLight.groundColor.setHex(0x1e2030);
-    hemiLight.intensity = 0.45;
+    skyUniforms.topColor.value.setHex(0x071026);
+    skyUniforms.midColor.value.setHex(0x13244a);
+    skyUniforms.bottomColor.value.setHex(0x262442);
+    skyUniforms.cloudColor.value.setHex(0x283b66);
+    skyUniforms.cloudStrength.value = 0.12;
+    skyUniforms.starStrength.value = 0.9;
+    scene.fog.color.setHex(0x101a32);
+    scene.fog.density = 0.0054;
+    hemiLight.color.setHex(0x4e6ba8);
+    hemiLight.groundColor.setHex(0x1a1c2b);
+    hemiLight.intensity = 0.38;
     sunLight.color.setHex(0x7aa4ff);
-    sunLight.intensity = 0.48;
+    sunLight.intensity = 0.42;
     sunLight.position.set(34, 42, 28);
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.05;
     nightLightGroup.visible = true;
     nightLightGroup.children.forEach((l, i) => (l.intensity = nightPointSpecs[i][4]));
     emissiveMaterials.forEach(({ mat, isSign }) => {
-      mat.emissiveIntensity = isSign ? 1.35 : 2.2;
+      mat.emissiveIntensity = isSign ? 1.35 : 2.15;
     });
   }
+  updateSkyEnvironment();
+  renderer.shadowMap.needsUpdate = true;
 }
 
 btnDay.onclick = () => setTimeOfDay('day');

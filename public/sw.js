@@ -1,4 +1,4 @@
-const CACHE_NAME = 'beika-town-3d-v2';
+const CACHE_NAME = 'beika-town-3d-v4';
 const APP_SHELL = [
   './',
   './index.html',

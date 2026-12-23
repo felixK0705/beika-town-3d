@@ -516,8 +516,9 @@ body {
     top: auto;
     bottom: 84px;
     right: 10px;
-    transform: scale(0.84);
+    transform: scale(0.68);
     transform-origin: bottom right;
+    opacity: 0.9;
   }
   .info-card {
     bottom: auto;
