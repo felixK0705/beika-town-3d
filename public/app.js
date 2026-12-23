@@ -31,9 +31,9 @@ const LANDMARKS = {
   agasa: {
     name: '阿笠博士的家（米花町 2-22）',
     tag: '天才發明家基地',
-    desc: '緊鄰工藤宅的圓頂拱形住宅。車道停放經典黃色金龜車（新宿 500 ひ 16-4），前廊與車庫旁擺放著柯南滑板、足球與蝴蝶結變聲器工作台！',
-    walkPos: b2t(1.2, 1.6, 1.72),
-    lookAt: b2t(0.5, 11.2, 3.2),
+    desc: '緊鄰工藤宅的圓頂拱形住宅。車道停放經典黃色金龜車（新宿 500 ひ 16-4），可近看車內方向盤與座椅，車庫內有工具架與備胎！',
+    walkPos: b2t(1.8, 1.3, 1.72),
+    lookAt: b2t(2.6, 8.6, 1.65),
     orbitPos: b2t(5.4, -4.5, 3.8),
     orbitTarget: b2t(-0.2, 11.2, 3.2),
     mapXY: [0.0, 12.0],
@@ -42,13 +42,24 @@ const LANDMARKS = {
   mouri: {
     name: '毛利偵探事務所 & 喫茶ポアロ',
     tag: '米花町 5 丁目街角',
-    desc: '1 樓是安室透掌廚的波洛咖啡廳（招牌火腿三明治），2 樓大窗印著「毛利探偵事務所」，3 樓陽台還晾著小蘭洗好的衣服！',
-    walkPos: b2t(14.5, -1.2, 1.72),
-    lookAt: b2t(17.6, 5.2, 4.2),
+    desc: '1 樓「波洛咖啡廳」大門敞開可直接走入欣賞安室的吧台與三明治櫃；右側樓梯更可直接一步一步爬上 2 樓毛利偵探事務所！',
+    walkPos: b2t(18.6, 1.4, 1.72),
+    lookAt: b2t(17.8, 5.4, 3.2),
     orbitPos: b2t(11.2, -6.5, 4.2),
     orbitTarget: b2t(17.6, 5.5, 4.6),
     mapXY: [17.6, 8.8],
     color: '#4ade80',
+  },
+  mouri2f: {
+    name: '毛利偵探事務所 2F 室內',
+    tag: '毛利小五郎辦公室',
+    desc: '歡迎來到 2 樓事務所！裡面有毛利小五郎的木頭辦公桌、委託檔案、皮沙發會客區與書櫃，還能透過大窗俯瞰米花大通街景，走回門口樓梯就能下樓。',
+    walkPos: b2t(17.2, 8.55, 5.54),
+    lookAt: b2t(16.6, 5.2, 4.75),
+    orbitPos: b2t(12.2, -4.5, 6.2),
+    orbitTarget: b2t(17.2, 6.5, 5.0),
+    mapXY: [17.4, 7.2],
+    color: '#34d399',
   },
   dept: {
     name: '米花百貨（米花デパート）',
@@ -74,7 +85,7 @@ const LANDMARKS = {
   },
 };
 
-// 5 Interactive Conan Discovery Clues in Blender coordinates (converted to Three.js)
+// 6 Interactive Conan Discovery Clues in Blender coordinates (converted to Three.js)
 const CLUES = [
   {
     id: 'kudo_library',
@@ -85,14 +96,20 @@ const CLUES = [
   {
     id: 'agasa_gadgets',
     title: '阿笠博士的秘密發明工作台',
-    desc: '黃色金龜車旁擺著發光化學試瓶、蝴蝶結變聲器原型、柯南的太陽能渦輪滑板與黑白足球，屋頂煙囪似乎剛發生小爆炸！',
+    desc: '黃色金龜車旁擺著發光化學試瓶、蝴蝶結變聲器原型、柯南的太陽能渦輪滑板與黑白足球，車庫裡還有備胎與紅色工具箱！',
     pos: b2t(1.4, 8.3, 1.35),
   },
   {
     id: 'poirot_sandwich',
     title: '波洛咖啡廳・安室特製火腿三明治',
-    desc: '綠白條紋遮雨棚下的黑板寫著「安室特製ハムサンド ¥650」，透過大片落地窗能看見溫馨的咖啡吧台與吊燈。',
-    pos: b2t(15.6, 3.1, 1.35),
+    desc: '直接從敞開的大門走進波洛咖啡廳，吧台玻璃櫃裡擺著安室透特製火腿三明治與咖啡機，旁邊樓梯還能直接走上 2 樓事務所！',
+    pos: b2t(16.6, 6.2, 1.35),
+  },
+  {
+    id: 'mouri_2f_desk',
+    title: '2F 毛利小五郎的偵探辦公桌',
+    desc: '走上 16 階樓梯來到 2 樓毛利偵探事務所！辦公桌上堆著委託檔案、綠色銀行家檯燈與老式電話，窗外就是整條米花大通！',
+    pos: b2t(18.25, 6.65, 5.18),
   },
   {
     id: 'teitan_clock',
@@ -108,14 +125,16 @@ const CLUES = [
   },
 ];
 
-// Simple solid building collision AABBs in Blender X/Y bounds so players stay on streets/yards/playgrounds
+// Exterior static building collision AABBs (Mouri 1F Café, Staircase & 2F Office use dedicated 3D multi-floor logic!)
 const COLLIDERS = [
-  // Kudo Mansion body (garden & open gate remain walkable!)
-  { minX: -22.2, maxX: -9.1, minY: 9.2, maxY: 19.4 },
-  // Agasa House body (driveway & front lawn remain walkable!)
+  // Kudo Mansion body (garden, open gate & front steps remain walkable!)
+  { minX: -22.2, maxX: -9.1, minY: 10.6, maxY: 19.4 },
+  // Kudo left library projecting wing
+  { minX: -21.8, maxX: -16.7, minY: 9.0, maxY: 11.2 },
+  // Agasa House body (driveway, porch steps & front lawn remain walkable!)
   { minX: -6.2, maxX: 5.9, minY: 10.6, maxY: 18.2 },
-  // Mouri Detective Agency building
-  { minX: 13.4, maxX: 21.8, minY: 4.3, maxY: 14.0 },
+  // Mouri Rear Core solid back half (Y >= 9.32; front Y=4.4..9.32 is walkable on 1F Café, Staircase & 2F Office!)
+  { minX: 13.5, maxX: 21.7, minY: 9.32, maxY: 14.0 },
   // Beika Books
   { minX: 23.7, maxX: 31.9, minY: 4.6, maxY: 13.8 },
   // Beika Department Store
@@ -127,7 +146,7 @@ const COLLIDERS = [
   { minX: 20.6, maxX: 30.5, minY: -17.5, maxY: -8.8 },
   { minX: 31.5, maxX: 40.5, minY: -17.3, maxY: -8.8 },
   // Agasa Beetle car collision
-  { minX: 2.3, maxX: 4.4, minY: 5.2, maxY: 9.5 },
+  { minX: 2.35, maxX: 4.35, minY: 5.25, maxY: 9.45 },
 ];
 
 const WORLD_BOUNDS = { minX: -48, maxX: 52, minY: -18, maxY: 34 };
@@ -233,24 +252,24 @@ const skyMat = new THREE.ShaderMaterial({
 const skyMesh = new THREE.Mesh(skyGeo, skyMat);
 scene.add(skyMesh);
 
-// Build a soft procedural PMREM sky environment map so glossy paint, chrome & glass look rich!
+// Build a soft procedural PMREM sky environment map so glossy paint, chrome & glass gleam cleanly!
 const pmremGen = new THREE.PMREMGenerator(renderer);
 let envRenderTarget = null;
-function updateSkyEnvironment() {
+function updateSkyEnvironment(intensity = 0.85) {
   const envScene = new THREE.Scene();
   const envDome = new THREE.Mesh(new THREE.SphereGeometry(40, 16, 12), skyMat);
   envScene.add(envDome);
   if (envRenderTarget) envRenderTarget.dispose();
   envRenderTarget = pmremGen.fromScene(envScene, 0.04);
   scene.environment = envRenderTarget.texture;
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = intensity;
 }
 
 // Lighting Rig (calibrated for rich color saturation and crisp architectural shadows)
-const hemiLight = new THREE.HemisphereLight(0xcfe4ff, 0x4f463c, 0.68);
+const hemiLight = new THREE.HemisphereLight(0xd6eaff, 0x5c5246, 0.72);
 scene.add(hemiLight);
 
-const sunLight = new THREE.DirectionalLight(0xfff0d4, 1.85);
+const sunLight = new THREE.DirectionalLight(0xfff2da, 1.9);
 sunLight.position.set(-48, 38, 42);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(2048, 2048);
@@ -263,6 +282,19 @@ sunLight.shadow.camera.bottom = -50;
 sunLight.shadow.bias = -0.0003;
 sunLight.shadow.normalBias = 0.04;
 scene.add(sunLight);
+
+// Always-on Cozy Interior Lights inside Walkable 1F Café Poirot, Stairwell & 2F Mouri Detective Agency!
+const interiorLights = [
+  [16.7, 6.2, 2.75, 0xffe2b0, 11, 10],
+  [20.48, 6.5, 3.65, 0xfff0d0, 8, 8],
+  [20.48, 8.7, 6.10, 0xfff0d0, 9, 8],
+  [16.8, 6.8, 6.25, 0xfff3d8, 15, 12],
+];
+for (const [bx, by, bz, colHex, intensity, dist] of interiorLights) {
+  const pt = new THREE.PointLight(colHex, intensity, dist, 1.4);
+  pt.position.copy(b2t(bx, by, bz));
+  scene.add(pt);
+}
 
 // Night Accent Lights Group (toggled dynamically in Sunset & Night modes)
 const nightLightGroup = new THREE.Group();
@@ -299,8 +331,8 @@ orbitControls.enabled = false;
 // ============================================================================
 const clueMeshes = [];
 const discoveredClues = new Set();
-const clueGeo = new THREE.OctahedronGeometry(0.34, 0);
-const clueRingGeo = new THREE.RingGeometry(0.45, 0.56, 24);
+const clueGeo = new THREE.OctahedronGeometry(0.20, 0);
+const clueRingGeo = new THREE.RingGeometry(0.32, 0.40, 24);
 
 CLUES.forEach((clue) => {
   const g = new THREE.Group();
@@ -342,7 +374,7 @@ const loadingText = document.getElementById('loadingText');
 
 const loader = new GLTFLoader();
 loader.load(
-  './models/beika_town.glb?v=4',
+  './models/beika_town.glb?v=6',
   (gltf) => {
     const root = gltf.scene;
     root.traverse((child) => {
@@ -358,21 +390,24 @@ loader.load(
           m.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
         }
 
-        // Translucent architectural & car glass so Cafe Poirot & Kudo Library interiors shine cleanly
+        // Translucent architectural & car glass so Cafe Poirot, 2F Office, Kudo Library & Beetle interior shine cleanly
         if (name.includes('arch_glass') || name.includes('car_glass')) {
           isTranslucentGlass = true;
           m.transparent = true;
-          m.opacity = name.includes('car_glass') ? 0.38 : 0.22;
-          m.roughness = 0.08;
-          m.metalness = 0.15;
+          m.opacity = name.includes('car_glass') ? 0.34 : 0.22;
+          m.roughness = 0.06;
+          m.metalness = 0.16;
           m.depthWrite = false;
           m.side = THREE.DoubleSide;
           return;
         }
 
-        // Alpha-transparent signs & decals (prevent dark fringe & keep readable from both sides)
-        if (
-          name.includes('mouri_windowsign') ||
+        // Alpha-transparent signs & decals (keep Mouri2F window lettering FrontSide so looking OUT from 2F is crystal clear!)
+        if (name.includes('mouri_windowsign')) {
+          m.transparent = true;
+          m.alphaTest = 0.08;
+          m.side = THREE.FrontSide;
+        } else if (
           name.includes('stopsign') ||
           name.includes('busstop') ||
           name.includes('roadtomare') ||
@@ -384,10 +419,16 @@ loader.load(
           m.side = THREE.DoubleSide;
         }
 
-        // Identify glowing signs, lanterns, bookshelves & windows for dynamic Night Mode glow
-        if (
-          name.includes('glow') ||
-          name.includes('light') ||
+        // Identify window interiors, lanterns, lights & signage for realistic Day/Sunset/Night transitions
+        if (name.includes('interior_softglow') || name.includes('interior_warmglow')) {
+          m.emissive = new THREE.Color(name.includes('warm') ? 0xffbb58 : 0xffe0a8);
+          emissiveMaterials.push({ mat: m, kind: 'window', dayIntensity: 0.06 });
+        } else if (name.includes('lantern_glow') || name.includes('signal_')) {
+          if (!m.emissive || m.emissive.getHex() === 0) {
+            m.emissive = new THREE.Color(0xfff0cc);
+          }
+          emissiveMaterials.push({ mat: m, kind: 'lamp', dayIntensity: 0.72 });
+        } else if (
           name.includes('sign') ||
           name.includes('vend') ||
           name.includes('bookshelf') ||
@@ -397,14 +438,13 @@ loader.load(
           name.includes('clock') ||
           name.includes('beikabooks')
         ) {
-          const baseEm = m.emissiveIntensity || 0.30;
           if (!m.emissive || m.emissive.getHex() === 0) {
             m.emissive = new THREE.Color(0xfff0d0);
           }
           if (m.map && !m.emissiveMap) {
             m.emissiveMap = m.map;
           }
-          emissiveMaterials.push({ mat: m, dayIntensity: baseEm, isSign: !name.includes('glow') && !name.includes('light') });
+          emissiveMaterials.push({ mat: m, kind: 'sign', dayIntensity: 0.25 });
         }
       });
       child.castShadow = !isTranslucentGlass;
@@ -478,24 +518,87 @@ function applyWalkCamera() {
   camera.rotation.z = 0;
 }
 
-function getGroundHeight(tx, tz) {
+function getGroundHeight(tx, tz, currentFeetY = 0.16) {
   const by = -tz;
-  // Sidewalks & residential plots sit at y = 0.16m; asphalt street sits at y = 0.0m
+
+  // 1. Mouri Detective Agency 16-Step Staircase Ramp (X in [19.72, 21.26], Y in [4.50, 8.55])
+  if (tx >= 19.72 && tx <= 21.26 && by >= 4.50 && by <= 8.55) {
+    const t = THREE.MathUtils.clamp((by - 4.65) / (8.40 - 4.65), 0, 1);
+    return 0.16 + t * (3.88 - 0.16);
+  }
+
+  // 2. Mouri 2F Landing & Detective Agency Interior (X in [13.95, 21.26], Y in [4.55, 9.35])
+  if (tx >= 13.95 && tx <= 21.26 && by >= 4.55 && by <= 9.35 && currentFeetY >= 2.55) {
+    return 3.88;
+  }
+
+  // 3. 1F Café Poirot Interior Hardwood Floor (X in [13.95, 19.55], Y in [4.50, 9.32])
+  if (tx >= 13.95 && tx <= 19.55 && by >= 4.50 && by <= 9.32) {
+    return 0.24;
+  }
+
+  // 4. Kudo Residence Stone Entrance Steps & Portico (X in [-16.6, -13.0], Y in [8.0, 10.6])
+  if (tx >= -16.6 && tx <= -13.0 && by >= 8.0 && by <= 10.6) {
+    const t = THREE.MathUtils.clamp((by - 8.1) / (9.45 - 8.1), 0, 1);
+    return 0.18 + t * (0.83 - 0.18);
+  }
+
+  // 5. Professor Agasa's Front Wooden Porch Steps (X in [-3.0, -0.2], Y in [8.4, 10.3])
+  if (tx >= -3.0 && tx <= -0.2 && by >= 8.4 && by <= 10.3) {
+    const t = THREE.MathUtils.clamp((by - 8.45) / (9.2 - 8.45), 0, 1);
+    return 0.18 + t * (0.62 - 0.18);
+  }
+
+  // 6. Sidewalks & residential plots sit at y = 0.16m; asphalt street sits at y = 0.0m
   if (by > 1.5 || by < -5.5) return 0.16;
   return 0.0;
 }
 
-function collides(nx, nz) {
+function collides(nx, nz, currentFeetY = 0.16) {
   const by = -nz;
   if (nx < WORLD_BOUNDS.minX || nx > WORLD_BOUNDS.maxX || by < WORLD_BOUNDS.minY || by > WORLD_BOUNDS.maxY) {
     return true;
   }
-  const pad = 0.42;
+  const pad = 0.34;
   for (const c of COLLIDERS) {
     if (nx > c.minX - pad && nx < c.maxX + pad && by > c.minY - pad && by < c.maxY + pad) {
       return true;
     }
   }
+
+  // Dedicated 3D Multi-Floor Collision for Mouri Detective Agency & Café Poirot (X in [13.5, 21.7], Y in [4.2, 9.45])
+  if (nx >= 13.45 && nx <= 21.75 && by >= 4.25 && by <= 9.45) {
+    // Exterior West & East side walls (solid on both 1F and 2F)
+    if (nx < 14.18 || nx > 21.05) return true;
+
+    const onSecondFloor = currentFeetY >= 2.55;
+    if (onSecondFloor) {
+      // 2F Front panoramic window wall (keep player inside office overlooking Beika St!)
+      if (by < 4.92 && nx < 19.72) return true;
+      // 2F Back wall
+      if (by > 9.06) return true;
+      // 2F Stairwell safety guardrail wall (X around 19.68, Y < 8.32 — OPEN doorway at Y in [8.32, 9.15]!)
+      if (nx > 19.44 && nx < 19.90 && by < 8.30) return true;
+      // 2F Furniture colliders: Kogoro's Desk, Leather Sofa, Bookshelf
+      if (nx > 17.25 && nx < 19.25 && by > 6.12 && by < 7.22) return true; // Kogoro desk
+      if (nx > 14.38 && nx < 16.72 && by > 6.75 && by < 7.78) return true; // Visitor sofa
+      if (nx < 17.25 && by > 8.65) return true; // Bookshelf & filing cabinet
+      return false;
+    } else {
+      // 1F Stairwell Corridor (X in [19.72, 21.18]): open at front (Y=4.25..4.7), climbs to 2F!
+      // 1F Divider Wall between Café Poirot & Stairwell (X around 19.62)
+      if (nx > 19.38 && nx < 19.86 && by > 4.35) return true;
+      // 1F Café Poirot front display window wall (X < 18.02; open entrance doorway is X in [18.06, 19.36]!)
+      if (nx < 18.04 && by > 4.26 && by < 4.82) return true;
+      // 1F Café Poirot back counter & stools (Y > 7.25 inside Café)
+      if (nx < 19.45 && by > 7.25) return true;
+      // 1F Café tables (gentle clearance so players can walk around them)
+      if (Math.hypot(nx - 15.05, by - 5.45) < 0.72) return true;
+      if (Math.hypot(nx - 16.65, by - 5.45) < 0.72) return true;
+      return false;
+    }
+  }
+
   return false;
 }
 
@@ -686,9 +789,12 @@ function setTimeOfDay(preset) {
     sunLight.position.set(-48, 38, 42);
     renderer.toneMappingExposure = 0.90;
     nightLightGroup.visible = false;
-    emissiveMaterials.forEach(({ mat, dayIntensity }) => {
-      mat.emissiveIntensity = Math.min(dayIntensity, 0.35);
+    emissiveMaterials.forEach(({ mat, kind, dayIntensity }) => {
+      if (kind === 'window') mat.emissiveIntensity = 0.06;
+      else if (kind === 'lamp') mat.emissiveIntensity = 0.72;
+      else mat.emissiveIntensity = Math.min(dayIntensity, 0.25);
     });
+    updateSkyEnvironment(0.88);
   } else if (preset === 'sunset') {
     btnSunset.classList.add('active');
     skyUniforms.topColor.value.setHex(0x283268);
@@ -708,9 +814,12 @@ function setTimeOfDay(preset) {
     renderer.toneMappingExposure = 0.92;
     nightLightGroup.visible = true;
     nightLightGroup.children.forEach((l) => (l.intensity = 11));
-    emissiveMaterials.forEach(({ mat, isSign }) => {
-      mat.emissiveIntensity = isSign ? 0.85 : 1.25;
+    emissiveMaterials.forEach(({ mat, kind }) => {
+      if (kind === 'window') mat.emissiveIntensity = 1.15;
+      else if (kind === 'lamp') mat.emissiveIntensity = 1.65;
+      else mat.emissiveIntensity = 0.85;
     });
+    updateSkyEnvironment(0.72);
   } else {
     btnNight.classList.add('active');
     skyUniforms.topColor.value.setHex(0x071026);
@@ -730,11 +839,13 @@ function setTimeOfDay(preset) {
     renderer.toneMappingExposure = 1.05;
     nightLightGroup.visible = true;
     nightLightGroup.children.forEach((l, i) => (l.intensity = nightPointSpecs[i][4]));
-    emissiveMaterials.forEach(({ mat, isSign }) => {
-      mat.emissiveIntensity = isSign ? 1.35 : 2.15;
+    emissiveMaterials.forEach(({ mat, kind }) => {
+      if (kind === 'window') mat.emissiveIntensity = 1.95;
+      else if (kind === 'lamp') mat.emissiveIntensity = 2.4;
+      else mat.emissiveIntensity = 1.35;
     });
+    updateSkyEnvironment(0.58);
   }
-  updateSkyEnvironment();
   renderer.shadowMap.needsUpdate = true;
 }
 
@@ -943,22 +1054,30 @@ function animate() {
       const dx = -sinY * f + cosY * r;
       const dz = -cosY * f - sinY * r;
 
-      if (!collides(playerPos.x + dx, playerPos.z)) playerPos.x += dx;
-      if (!collides(playerPos.x, playerPos.z + dz)) playerPos.z += dz;
+      const feetY = playerPos.y - 1.68;
+      if (!collides(playerPos.x + dx, playerPos.z, feetY)) playerPos.x += dx;
+      if (!collides(playerPos.x, playerPos.z + dz, feetY)) playerPos.z += dz;
     }
 
-    // Jump & smooth curb height adjustment
-    const floorY = getGroundHeight(playerPos.x, playerPos.z) + 1.70;
+    // Jump & smooth multi-floor stair climbing / descent
+    const curFeetY = playerPos.y - 1.68;
+    const targetFloorY = getGroundHeight(playerPos.x, playerPos.z, curFeetY) + 1.68;
     if (keys.has('Space') && onGround) {
       velY = 5.4;
       onGround = false;
     }
-    velY -= 15.0 * dt;
-    playerPos.y += velY * dt;
-    if (playerPos.y <= floorY) {
-      playerPos.y = floorY;
+    if (onGround && Math.abs(targetFloorY - playerPos.y) <= 0.65) {
+      // Smooth step climbing & walking down stairs without bouncing
+      playerPos.y = THREE.MathUtils.lerp(playerPos.y, targetFloorY, Math.min(1, dt * 18));
       velY = 0;
-      onGround = true;
+    } else {
+      velY -= 15.0 * dt;
+      playerPos.y += velY * dt;
+      if (playerPos.y <= targetFloorY) {
+        playerPos.y = targetFloorY;
+        velY = 0;
+        onGround = true;
+      }
     }
 
     applyWalkCamera();
