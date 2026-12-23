@@ -9,15 +9,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="米花町 3D" />
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {
       "imports": {
-        "three": "/vendor/three/build/three.module.js",
-        "three/addons/": "/vendor/three/jsm/"
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/jsm/"
       }
     }
   </script>
@@ -28,7 +28,7 @@
   <!-- Loading Overlay -->
   <div id="loadingScreen" class="loading-screen">
     <div class="loading-card">
-      <img src="/icons/icon-192.png" alt="米花町 3D" class="loading-icon" />
+      <img src="./icons/icon-192.png" alt="米花町 3D" class="loading-icon" />
       <h1>名偵探柯南・米花町 3D</h1>
       <p id="loadingText">正在載入米花町小鎮建築與街景…</p>
       <div class="progress-track">
@@ -119,12 +119,12 @@
         <li><strong>手機／平板：</strong>左下角虛擬搖桿控制行走，右側畫面單指滑動轉動視角。</li>
         <li><strong>鳥瞰模式：</strong>點選「🦅 鳥瞰」即可自由 360° 旋轉、滾輪／雙指縮放俯瞰整座米花町。</li>
         <li><strong>柯南彩蛋集章：</strong>走向發光的金色菱形光標，按下 <code>E</code> 或點擊提示鈕，收集全部 5 枚名偵探徽章！</li>
-        <li><strong>安裝為 App（PWA）：</strong>支援離線開啟！點右上角「📲 安裝 App」，或於手機瀏覽器選擇「加入主畫面」。</li>
+        <li><strong>安裝為獨立 App：</strong>支援離線開啟！點右上角「📲 安裝 App」，或於手機瀏覽器選擇「加入主畫面」。</li>
       </ul>
       <button id="helpOk" class="primary-btn">開始探索米花町</button>
     </div>
   </div>
 
-  <script type="module" src="/app.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

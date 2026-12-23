@@ -1,6 +1,9 @@
-# 名偵探柯南・米花町 3D 自由探索 PWA
+# 名偵探柯南・米花町 3D 自由探索
 
-使用 Blender 4.0 製作並匯出的《名偵探柯南》米花町 3D 小鎮互動網頁應用程式（Progressive Web App），支援電腦鍵盤滑鼠與手機虛擬搖桿自由走動、360° 鳥瞰探索、日景／黃昏／藍調夜景即時切換，以及離線安裝。
+使用 Blender 4.0 製作的《名偵探柯南》米花町 3D 小鎮互動網頁，支援電腦鍵盤滑鼠與手機虛擬搖桿自由走動、360° 鳥瞰探索、日景／黃昏／藍調夜景即時切換，並可安裝為離線桌面／手機應用程式。
+
+## 線上立即探索
+👉 **https://felixk0705.github.io/beika-town-3d/**
 
 ## 收錄五大經典地標
 - **帝丹小學（帝丹小学校）**：三層樓校舍、4:10 圓形大時鐘、紅磚校門木牌、櫻花樹、操場鞦韆、單槓、升旗台與百葉箱。
@@ -9,11 +12,9 @@
 - **毛利偵探事務所 & 喫茶ポアロ**：1F 波洛咖啡廳、2F 毛利探偵事務所大窗與直式燈箱、3F 陽台曬衣與發光販賣機。
 - **米花百貨（米花デパート）**：五層樓香檳金玻璃帷幕與屋頂發光巨型招牌。
 
-## 一鍵部署到 Vercel（建立全新獨立網址，不覆蓋既有專案）
+## 一鍵部署到全新 Vercel 專案（不覆蓋既有網站）
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FfelixK0705%2Fbeika-town-3d-pwa&project-name=beika-town-3d-pwa&repository-name=beika-town-3d-pwa)
-
-或直接在 [Vercel Dashboard](https://vercel.com/new) 選擇 **Import `felixK0705/beika-town-3d-pwa`** → 直接按 **Deploy**（已內建 `vercel.json` 靜態輸出配置，免額外設定）。
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2FfelixK0705%2Fbeika-town-3d)
 
 ## 操作說明
 - **電腦散步**：`W A S D` 或方向鍵移動、`Shift` 奔跑、`空白鍵` 跳躍；拖曳滑鼠或點「🎯 鎖定視角」環顧四周。

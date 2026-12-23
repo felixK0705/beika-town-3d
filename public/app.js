@@ -282,7 +282,7 @@ const loadingText = document.getElementById('loadingText');
 
 const loader = new GLTFLoader();
 loader.load(
-  '/models/beika_town.glb',
+  './models/beika_town.glb',
   (gltf) => {
     const root = gltf.scene;
     root.traverse((child) => {
@@ -689,10 +689,10 @@ document.getElementById('btnHelp').onclick = () => helpModal.classList.remove('h
 document.getElementById('helpClose').onclick = () => helpModal.classList.add('hidden');
 document.getElementById('helpOk').onclick = () => helpModal.classList.add('hidden');
 
-// PWA Service Worker & Install Prompt
+// Service Worker & Install Prompt
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((err) => console.warn('SW register skipped:', err));
+    navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('SW register skipped:', err));
   });
 }
 
