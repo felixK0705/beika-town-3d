@@ -5,258 +5,324 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 // Coordinate helper: Blender (x, y, z) -> Three.js (x, z, -y)
 const b2t = (bx, by, bz = 0) => new THREE.Vector3(bx, bz, -by);
 
+// ============================================================================
+// BUILDING DIRECTORY & MULTI-FLOOR SPOTS
+// ============================================================================
+const BUILDINGS = {
+  teitan: {
+    name: '帝丹小學',
+    defaultSpot: 'teitan1b',
+    mapXY: [-35.0, 17.2],
+    color: '#60a5fa',
+    floors: [
+      { spot: 'teitan3f', code: '3F', label: '音樂＆理科室' },
+      { spot: 'teitan2f', code: '2F', label: '圖書室＆教室' },
+      { spot: 'teitan1b', code: '1F', label: '1年B組＆保健室' },
+      { spot: 'teitan', code: '室外', label: '正門校庭' },
+    ],
+  },
+  kudo: {
+    name: '工藤新一的家',
+    defaultSpot: 'kudolib',
+    mapXY: [-15.5, 14.2],
+    color: '#a78bfa',
+    floors: [
+      { spot: 'kudo2f', code: '2F', label: '新一房＆夾層' },
+      { spot: 'kudolib', code: '1F', label: '玄關＆雙層書庫' },
+      { spot: 'kudo', code: '室外', label: '洋館門前' },
+    ],
+  },
+  agasa: {
+    name: '阿笠博士的家',
+    defaultSpot: 'agasa1f',
+    mapXY: [-1.5, 13.8],
+    color: '#facc15',
+    floors: [
+      { spot: 'agasa2f', code: '2F', label: '小哀＆博士臥室' },
+      { spot: 'agasa1f', code: '1F', label: '客廳＆圓形廚房' },
+      { spot: 'agasab1', code: 'B1', label: '地下秘密實驗室' },
+      { spot: 'agasa', code: '室外', label: '庭院＆金龜車' },
+    ],
+  },
+  mouri: {
+    name: '毛利大樓',
+    defaultSpot: 'mouri2f',
+    mapXY: [17.4, 9.0],
+    color: '#4ade80',
+    floors: [
+      { spot: 'mouri3f', code: '3F', label: '毛利家私宅' },
+      { spot: 'mouri2f', code: '2F', label: '毛利偵探事務所' },
+      { spot: 'mouri1f', code: '1F', label: '波洛咖啡廳' },
+      { spot: 'mouri', code: '室外', label: '米花街角外觀' },
+    ],
+  },
+  dept: {
+    name: '米花百貨',
+    defaultSpot: 'dept',
+    mapXY: [40.5, 11.0],
+    color: '#f87171',
+    floors: [],
+  },
+  park: {
+    name: '櫻花公園',
+    defaultSpot: 'park',
+    mapXY: [-4.5, -10.5],
+    color: '#f9a8d4',
+    floors: [],
+  },
+};
+
 const LANDMARKS = {
   teitan: {
-    name: '帝丹小学校（3 層全通）',
+    building: 'teitan',
+    name: '帝丹小學正門',
     tag: '米花町立小學',
-    desc: '柯南、灰原哀與少年偵探團上課的 3 層小學。從昇降口與 1年B組教室可走東側樓梯直上 2F 圖書室、再上 3F 音樂與理科教室！',
+    desc: '三層全連通校園，從正門穿過昇降口即可一路走樓梯探索至 3F。',
     walkPos: b2t(-34.5, 2.2, 1.72),
     lookAt: b2t(-35.0, 15.0, 4.8),
     orbitPos: b2t(-29.0, -5.5, 5.2),
     orbitTarget: b2t(-35.0, 14.5, 4.5),
-    mapXY: [-35.0, 15.0],
-    color: '#60a5fa',
   },
   teitan1b: {
+    building: 'teitan',
     name: '帝丹小學 1F・1年B組 & 保健室',
     tag: '帝丹小學 1F',
-    desc: '穿過擺滿上履き室內鞋的昇降口，左側是柯南與灰原哀值日的 1年B組教室，右側為附病床與急救箱的保健室及上 2F 樓梯！',
+    desc: '穿過擺滿上履き的昇降口，左側為柯南與灰原的 1年B組，右側為保健室與東側樓梯。',
     walkPos: b2t(-36.4, 16.4, 2.31),
     lookAt: b2t(-43.0, 17.65, 2.05),
     orbitPos: b2t(-31.0, 6.0, 5.5),
     orbitTarget: b2t(-39.5, 17.6, 2.2),
-    mapXY: [-39.5, 17.6],
-    color: '#38bdf8',
   },
   teitan2f: {
+    building: 'teitan',
     name: '帝丹小學 2F・圖書室 & 2年A組',
     tag: '帝丹小學 2F',
-    desc: '爬上東側樓梯來到 2 樓！西側為陽光滿溢的帝丹小學圖書室與四排高書架，中央為 2年A組教室，北側樓梯可續往 3 樓！',
+    desc: '陽光灑落的橡木地板圖書室，四排實木藏書架與閱讀長桌，北側樓梯通往 3F。',
     walkPos: b2t(-34.4, 15.1, 5.72),
     lookAt: b2t(-40.5, 18.2, 5.15),
     orbitPos: b2t(-30.0, 5.0, 8.2),
     orbitTarget: b2t(-38.0, 17.6, 5.4),
-    mapXY: [-37.0, 17.6],
-    color: '#38bdf8',
   },
   teitan3f: {
+    building: 'teitan',
     name: '帝丹小學 3F・音樂教室 & 理科室',
     tag: '帝丹小學 3F',
-    desc: '最高層 3 樓！西側音樂教室設有舞台、黑色平台鋼琴、譜架與作曲家畫像；東側理科室配有三座石面水槽實驗台、燒瓶與地球儀！',
+    desc: '西側音樂室設有舞台、黑色平台鋼琴與四幅作曲家油畫像；東側為石面水槽理科實驗室。',
     walkPos: b2t(-35.4, 15.4, 9.07),
     lookAt: b2t(-41.2, 18.5, 8.35),
     orbitPos: b2t(-30.0, 4.0, 11.2),
     orbitTarget: b2t(-38.0, 17.6, 8.6),
-    mapXY: [-35.5, 17.6],
-    color: '#38bdf8',
   },
   kudo: {
+    building: 'kudo',
     name: '工藤新一的家（米花町 2-21）',
-    tag: '歐式推理洋館（2 層全通）',
-    desc: '工藤優作與有希子留下的雙層歐式洋館。從玄關紅絨地毯大階梯可直接走上 2F 書庫夾層、新一臥室與主臥室！',
+    tag: '歐式推理洋館',
+    desc: '工藤優作與有希子留下的雙層洋館，推開桃花心木大門即可步入挑高福爾摩斯書庫。',
     walkPos: b2t(-15.5, 1.8, 1.72),
     lookAt: b2t(-15.5, 13.0, 4.0),
     orbitPos: b2t(-9.5, -6.8, 4.8),
     orbitTarget: b2t(-15.5, 13.0, 4.0),
-    mapXY: [-15.5, 13.5],
-    color: '#93c5fd',
   },
   kudolib: {
+    building: 'kudo',
     name: '工藤宅 1F・玄關與雙層福爾摩斯書庫',
     tag: '工藤宅 1F',
-    desc: '大理石玄關與挑高 6 公尺的雙層福爾摩斯書庫，含滑動書梯、壁爐與地球儀書桌；沿紅絨大階梯即可親自走上 2 樓！',
+    desc: '深胡桃木護牆板、波斯地毯、壁爐與 221B 福爾摩斯掛畫；沿紅絨大階梯可直上 2F。',
     walkPos: b2t(-15.8, 13.5, 2.53),
     lookAt: b2t(-19.8, 14.0, 2.65),
     orbitPos: b2t(-12.0, 3.0, 5.2),
     orbitTarget: b2t(-18.5, 14.0, 2.8),
-    mapXY: [-19.0, 14.0],
-    color: '#a78bfa',
   },
   kudo2f: {
+    building: 'kudo',
     name: '工藤宅 2F・新一臥室 & 書庫夾層',
     tag: '工藤宅 2F',
-    desc: '登上紅絨大階梯抵達 2 樓！往西可走上俯瞰雙層書庫的黃銅欄杆夾層，往東則是工藤新一的藍色臥室（含足球與陽台落地窗）與優作主臥室！',
+    desc: '往西可漫步俯瞰書庫的黃銅欄杆夾層，往東則是工藤新一的深藍臥室與主臥室。',
     walkPos: b2t(-12.20, 13.45, 5.96),
     lookAt: b2t(-10.55, 12.75, 5.05),
     orbitPos: b2t(-11.0, 3.0, 8.5),
     orbitTarget: b2t(-14.5, 15.0, 5.4),
-    mapXY: [-12.5, 14.5],
-    color: '#c084fc',
   },
   agasa: {
+    building: 'agasa',
     name: '阿笠博士的家（米花町 2-22）',
-    tag: '3 層發明家宅（B1＋1F＋2F）',
-    desc: '緊鄰工藤宅的圓頂住宅與黃色金龜車（新宿 500 ひ 16-4）。進門後可探索 1F 圓形廚房與客廳、下樓進 B1 地下實驗室、或上樓看 2F 臥室！',
+    tag: '發明家圓頂宅',
+    desc: '緊鄰工藤宅的圓頂住宅與黃色金龜車，包含 B1 實驗室、1F 圓形廚房與 2F 臥室。',
     walkPos: b2t(1.8, 1.3, 1.72),
     lookAt: b2t(2.6, 8.6, 1.65),
     orbitPos: b2t(5.4, -4.5, 3.8),
     orbitTarget: b2t(-0.2, 11.2, 3.2),
-    mapXY: [0.0, 12.0],
-    color: '#facc15',
   },
   agasa1f: {
+    building: 'agasa',
     name: '阿笠宅 1F・客廳 & 圓形中島廚房',
     tag: '阿笠宅 1F',
-    desc: '依原著還原阿笠宅標誌性的圓形中島廚房（煮著紅鍋咖哩）、少年偵探團常聚的綠沙發客廳與灰原的蔬菜沙拉！右側樓梯直通 B1，後方樓梯直通 2F！',
+    desc: '原著標誌性的圓形木作中島廚房（紅鍋咖哩）、墨綠布藝沙發客廳，可上下連通 B1 與 2F。',
     walkPos: b2t(-1.60, 11.15, 2.30),
     lookAt: b2t(-1.85, 14.6, 1.50),
     orbitPos: b2t(2.5, 3.5, 4.8),
     orbitTarget: b2t(-1.5, 14.0, 2.0),
-    mapXY: [-1.6, 13.5],
-    color: '#fbbf24',
   },
   agasab1: {
+    building: 'agasa',
     name: '阿笠宅 B1・地下秘密發明實驗室',
-    tag: '阿笠宅 B1 地下室',
-    desc: '沿 1F 東側鋼梯走入地下室！北牆高掛蝴蝶結變聲器與 APTX-4869 藍圖，工作台陳列變聲器、增強腳力球鞋與偵探團徽章，西側則是灰原哀的解藥研究電腦與發光燒瓶！',
+    tag: '阿笠宅 B1',
+    desc: '深灰工業地磚與金屬管線，陳列蝴蝶結變聲器、增強腳力球鞋與灰原哀 APTX-4869 研究台。',
     walkPos: b2t(-0.45, 12.95, -0.74),
     lookAt: b2t(-2.45, 15.65, -1.10),
     orbitPos: b2t(2.5, 4.5, 1.5),
     orbitTarget: b2t(-1.8, 15.0, -1.2),
-    mapXY: [-1.8, 15.0],
-    color: '#f59e0b',
   },
   agasa2f: {
+    building: 'agasa',
     name: '阿笠宅 2F・灰原哀 & 博士臥室',
     tag: '阿笠宅 2F',
-    desc: '爬上北牆木梯抵達 2 樓私宅區！西側為灰原哀的珊瑚色床舖、書桌與時尚雜誌，東側則是阿笠博士的藍被臥室與地球儀，前方大窗俯瞰庭院！',
+    desc: '溫潤橡木地板與百褶窗簾，西側為灰原哀的赤陶珊瑚色臥室，東側為阿笠博士的藍被房。',
     walkPos: b2t(-0.55, 15.40, 5.41),
     lookAt: b2t(-0.35, 11.80, 4.65),
     orbitPos: b2t(2.5, 3.5, 7.2),
     orbitTarget: b2t(-1.5, 14.0, 4.8),
-    mapXY: [-1.6, 14.2],
-    color: '#fcd34d',
   },
   mouri: {
-    name: '毛利大樓（全 3 層：1F 波洛 / 2F 事務所 / 3F 住家）',
-    tag: '米花町 5 丁目街角',
-    desc: '完整 3 層樓皆可走入探索！1F 為波洛咖啡廳，右側連續樓梯可從 1F 一路爬到 2F 毛利偵探事務所，再續爬至 3F 毛利家私宅！',
+    building: 'mouri',
+    name: '毛利大樓（米花町 5 丁目）',
+    tag: '毛利大樓外觀',
+    desc: '一樓波洛咖啡廳、二樓毛利偵探事務所、三樓毛利家私宅，全棟右側樓梯連通。',
     walkPos: b2t(18.6, 1.4, 1.72),
     lookAt: b2t(17.8, 5.4, 3.2),
     orbitPos: b2t(11.2, -6.5, 4.2),
     orbitTarget: b2t(17.6, 5.5, 4.6),
-    mapXY: [17.6, 8.8],
-    color: '#4ade80',
   },
   mouri1f: {
+    building: 'mouri',
     name: '毛利大樓 1F・喫茶ポアロ（波洛咖啡廳）',
     tag: '毛利大樓 1F',
-    desc: '依原著間取り図重製！進門右側為安室透駐守的木製吧台、5 張酒紅高腳椅、虹吸壺、火腿三明治櫃與黑板菜單，左側整排酒紅長沙發與三桌雅座！',
+    desc: '深胡桃木地板、護牆腰板與深酒紅皮革卡座／吧台椅，安室透招牌火腿三明治與虹吸壺皆在眼前。',
     walkPos: b2t(16.65, 5.45, 1.92),
     lookAt: b2t(16.95, 9.0, 1.48),
     orbitPos: b2t(12.2, -4.5, 3.2),
     orbitTarget: b2t(16.8, 8.2, 1.6),
-    mapXY: [16.8, 8.2],
-    color: '#22c55e',
   },
   mouri2f: {
+    building: 'mouri',
     name: '毛利大樓 2F・毛利偵探事務所',
     tag: '毛利大樓 2F',
-    desc: '依原著配置重製！背對臨街大窗的昭和灰鋼桌、兩張面對面的經典亮黃色接待沙發＋茶几、東側傳真機、西側洋子海報與電視，以及進門正對面掛藍色門簾的茶水間！',
+    desc: '昭和灰綠方塊地毯、經典芥黃皮面接待沙發、小五郎背窗鋼桌、洋子海報與藍染門簾茶水間。',
     walkPos: b2t(18.58, 9.10, 5.56),
     lookAt: b2t(16.10, 6.65, 4.82),
     orbitPos: b2t(12.2, -4.5, 6.2),
     orbitTarget: b2t(17.2, 7.8, 5.0),
-    mapXY: [17.4, 8.2],
-    color: '#34d399',
   },
   mouri3f: {
+    building: 'mouri',
     name: '毛利大樓 3F・毛利家私宅',
     tag: '毛利大樓 3F',
-    desc: '沿 2F→3F 樓梯直上毛利家住處！中央為暖桌起居室與四塊座布團、西側為掛珊瑚色門簾的開放廚房、南側兩間臥室分別是毛利小五郎＆柯南地鋪房與小蘭的房間！',
+    desc: '道地綠滾邊榻榻米和室與格紋暖桌、赤陶門簾磁磚廚房、小蘭臥室與小五郎／柯南和室房。',
     walkPos: b2t(18.75, 12.25, 8.92),
     lookAt: b2t(16.45, 9.15, 8.05),
     orbitPos: b2t(12.2, -4.5, 9.5),
     orbitTarget: b2t(17.2, 8.5, 8.4),
-    mapXY: [17.4, 9.8],
-    color: '#10b981',
   },
   dept: {
+    building: 'dept',
     name: '米花百貨（米花デパート）',
-    tag: '商業區地標大樓',
-    desc: '五層樓現代石材與香檳金玻璃帷幕百貨，頂樓聳立著發光巨型藍底「米花デパート」看板，入夜後成為米花大通最亮眼的地標。',
+    tag: '商業區地標',
+    desc: '五層樓石材與香檳金玻璃帷幕百貨，頂樓聳立發光「米花デパート」看板。',
     walkPos: b2t(36.0, -2.0, 1.72),
     lookAt: b2t(40.5, 8.5, 8.5),
     orbitPos: b2t(29.5, -9.0, 7.5),
     orbitTarget: b2t(40.5, 9.5, 9.2),
-    mapXY: [40.5, 11.0],
-    color: '#f87171',
   },
   park: {
+    building: 'park',
     name: '米花櫻花小公園',
     tag: '街角休憩區',
-    desc: '位於米花大通南側的溫馨小公園，盛開櫻花樹下散落著粉紅花瓣，一旁設有東都巴士「米花町」站牌與長椅。',
+    desc: '米花大通南側的盛開櫻花公園，一旁設有東都巴士「米花町」站牌與長椅。',
     walkPos: b2t(-3.8, -6.2, 1.72),
     lookAt: b2t(0.5, 8.0, 3.5),
     orbitPos: b2t(-1.0, -26.5, 13.0),
     orbitTarget: b2t(0.8, 9.5, 4.0),
-    mapXY: [-4.5, -10.5],
-    color: '#f9a8d4',
   },
 };
 
-// 6 Interactive Conan Discovery Clues in Blender coordinates (converted to Three.js)
+// Contextual Stair Quick-Assist Portals (press F or tap pill near any staircase!)
+const STAIR_LINKS = [
+  // Mouri Building
+  { pos: b2t(20.4, 5.1, 0.24), radius: 2.0, minFy: -0.5, maxFy: 1.8, targetSpot: 'mouri2f', label: '上 2F 毛利偵探事務所' },
+  { pos: b2t(19.6, 8.9, 3.88), radius: 1.8, minFy: 2.8, maxFy: 5.0, targetSpot: 'mouri3f', label: '上 3F 毛利家私宅' },
+  { pos: b2t(20.4, 8.7, 3.88), radius: 1.4, minFy: 2.8, maxFy: 5.0, targetSpot: 'mouri1f', label: '下 1F 波洛咖啡廳' },
+  { pos: b2t(19.6, 12.7, 7.24), radius: 2.1, minFy: 6.2, maxFy: 8.5, targetSpot: 'mouri2f', label: '下 2F 毛利偵探事務所' },
+  // Agasa House
+  { pos: b2t(0.7, 11.4, 0.62), radius: 1.7, minFy: -0.2, maxFy: 1.6, targetSpot: 'agasab1', label: '下 B1 地下實驗室' },
+  { pos: b2t(0.7, 14.4, -2.42), radius: 2.1, minFy: -3.2, maxFy: -1.0, targetSpot: 'agasa1f', label: '上 1F 圓形廚房客廳' },
+  { pos: b2t(-1.8, 16.5, 0.62), radius: 1.8, minFy: -0.2, maxFy: 1.6, targetSpot: 'agasa2f', label: '上 2F 灰原＆博士臥室' },
+  { pos: b2t(0.6, 16.5, 3.73), radius: 1.8, minFy: 2.8, maxFy: 4.8, targetSpot: 'agasa1f', label: '下 1F 圓形廚房客廳' },
+  // Kudo Residence
+  { pos: b2t(-14.8, 14.1, 0.85), radius: 2.1, minFy: 0.0, maxFy: 2.0, targetSpot: 'kudo2f', label: '上 2F 新一臥室＆夾層' },
+  { pos: b2t(-14.8, 17.6, 4.28), radius: 2.1, minFy: 3.2, maxFy: 5.4, targetSpot: 'kudolib', label: '下 1F 福爾摩斯書庫' },
+  // Teitan Elementary School
+  { pos: b2t(-27.4, 15.0, 0.63), radius: 2.2, minFy: 0.0, maxFy: 2.0, targetSpot: 'teitan2f', label: '上 2F 帝丹圖書室' },
+  { pos: b2t(-28.4, 20.1, 4.04), radius: 2.2, minFy: 3.0, maxFy: 5.2, targetSpot: 'teitan3f', label: '上 3F 音樂＆理科室' },
+  { pos: b2t(-27.4, 19.3, 4.04), radius: 1.8, minFy: 3.0, maxFy: 5.2, targetSpot: 'teitan1b', label: '下 1F 1年B組＆保健室' },
+  { pos: b2t(-32.5, 20.1, 7.39), radius: 2.2, minFy: 6.4, maxFy: 8.6, targetSpot: 'teitan2f', label: '下 2F 帝丹圖書室' },
+];
+
+// 6 Interactive Conan Discovery Clues
 const CLUES = [
   {
     id: 'kudo_library',
     title: '工藤書庫的福爾摩斯全集',
-    desc: '直接步入工藤家雙層福爾摩斯書庫，還能沿紅絨大階梯登上 2F 書庫夾層與工藤新一的臥室！',
+    desc: '雙層桃花心木書庫與 221B 壁爐掛畫，可沿紅絨階梯登上 2F 夾層與新一臥室！',
     pos: b2t(-17.8, 14.0, 2.05),
   },
   {
     id: 'agasa_gadgets',
     title: '阿笠博士 B1 地下秘密實驗室',
-    desc: '沿 1F 東側鋼梯下樓！工作台擺滿蝴蝶結變聲器、增強腳力球鞋、偵探團徽章與灰原哀的 APTX-4869 解藥研究電腦！',
+    desc: '工作台陳列蝴蝶結變聲器、增強腳力球鞋、偵探團徽章與灰原哀的解藥研究台！',
     pos: b2t(-1.6, 15.1, -1.25),
   },
   {
     id: 'poirot_sandwich',
-    title: '波洛咖啡廳・安室特製火腿三明治',
-    desc: '進門右側即是安室透的復古吧台、虹吸壺、火腿三明治與檸檬派玻璃櫃，左側則是整排酒紅長沙發雅座！',
+    title: '波洛咖啡廳・安室火腿三明治',
+    desc: '進門右側為安室透的木吧台、虹吸壺與三明治櫃，左側為深酒紅皮革卡座！',
     pos: b2t(16.8, 8.2, 1.45),
   },
   {
     id: 'mouri_2f_desk',
     title: '毛利大樓 2F 事務所 & 3F 毛利家',
-    desc: '2 樓有對坐亮黃沙發、小五郎鐵桌與藍色門簾茶水間；再往上爬就能進入 3 樓暖桌客廳、小蘭房與柯南地鋪！',
+    desc: '2F 芥黃對坐沙發與小五郎鐵桌，樓上還有道地榻榻米暖桌客廳與小蘭房！',
     pos: b2t(18.1, 8.2, 5.15),
   },
   {
     id: 'teitan_clock',
     title: '帝丹小學全 3 層校園探索',
-    desc: '1F 1年B組與保健室、2F 帝丹小學圖書室、3F 音樂教室黑色鋼琴與理科實驗室，全棟樓梯連通！',
+    desc: '1F 1年B組、2F 橡木圖書室、3F 黑色平台鋼琴音樂室與石面水槽理科室全通！',
     pos: b2t(-38.4, 17.6, 1.85),
   },
   {
     id: 'beika_dept_plaza',
     title: '米花百貨・商店街地標',
-    desc: '五層樓米花デパート與隔壁米花書房、發光飲料自動販賣機連成熱鬧的米花町商業街區，試著切換成🌙藍調夜景看看！',
+    desc: '五層樓米花デパート與隔壁米花書房、自動販賣機連成熱鬧街區，夜景更迷人！',
     pos: b2t(39.8, 2.5, 1.35),
   },
 ];
 
 // Exterior static building collision AABBs
-// (Mouri 1F/2F/3F, Agasa B1/1F/2F, Kudo 1F/2F, and Teitan 1F/2F/3F all use dedicated full multi-floor interior logic!)
 const COLLIDERS = [
-  // Agasa Garage solid back block & east pier (front bay behind Beetle stays open!)
   { minX: 1.55, maxX: 5.75, minY: 13.35, maxY: 17.80 },
   { minX: 5.05, maxX: 5.75, minY: 10.95, maxY: 13.50 },
-  // Beika Books
   { minX: 23.7, maxX: 31.9, minY: 4.6, maxY: 13.8 },
-  // Beika Department Store
   { minX: 32.8, maxX: 48.2, minY: 4.4, maxY: 18.0 },
-  // South flank houses
   { minX: -30.2, maxX: -20.0, minY: -17.5, maxY: -8.8 },
   { minX: 20.6, maxX: 30.5, minY: -17.5, maxY: -8.8 },
   { minX: 31.5, maxX: 40.5, minY: -17.3, maxY: -8.8 },
-  // Agasa Beetle car collision
   { minX: 2.35, maxX: 4.35, minY: 5.25, maxY: 9.45 },
 ];
 
 const WORLD_BOUNDS = { minX: -48, maxX: 52, minY: -18, maxY: 34 };
 
 // ============================================================================
-// THREE.JS SCENE SETUP
+// THREE.JS SCENE SETUP (Calibrated for True sRGB->Linear PBR GLB v9)
 // ============================================================================
 const canvas = document.getElementById('sceneCanvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -264,24 +330,26 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.88;
+renderer.toneMappingExposure = 1.04;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0xc4d8ee, 0.0038);
+scene.fog = new THREE.FogExp2(0xc9def2, 0.0026);
 
-const initFov = window.innerWidth / window.innerHeight < 0.85 ? 68 : 56;
-const camera = new THREE.PerspectiveCamera(initFov, window.innerWidth / window.innerHeight, 0.12, 420);
+const isPortrait = () => window.innerWidth / window.innerHeight < 0.85;
+const outdoorFov = () => (isPortrait() ? 66 : 54);
+const indoorFov = () => (isPortrait() ? 72 : 66);
+const camera = new THREE.PerspectiveCamera(outdoorFov(), window.innerWidth / window.innerHeight, 0.1, 420);
 
-// Sky gradient dome shader (anime azure sky + soft procedural clouds / night stars)
+// Sky gradient dome shader
 const skyUniforms = {
-  topColor: { value: new THREE.Color(0x458be0) },
-  midColor: { value: new THREE.Color(0x96d0fa) },
-  bottomColor: { value: new THREE.Color(0xf6ecdc) },
+  topColor: { value: new THREE.Color(0x3f84dc) },
+  midColor: { value: new THREE.Color(0x94cef8) },
+  bottomColor: { value: new THREE.Color(0xf6ecd8) },
   cloudColor: { value: new THREE.Color(0xffffff) },
-  cloudStrength: { value: 0.55 },
+  cloudStrength: { value: 0.56 },
   starStrength: { value: 0.0 },
 };
 const skyGeo = new THREE.SphereGeometry(260, 28, 18);
@@ -356,10 +424,9 @@ const skyMat = new THREE.ShaderMaterial({
 const skyMesh = new THREE.Mesh(skyGeo, skyMat);
 scene.add(skyMesh);
 
-// Build a soft procedural PMREM sky environment map so glossy paint, chrome & glass gleam cleanly!
 const pmremGen = new THREE.PMREMGenerator(renderer);
 let envRenderTarget = null;
-function updateSkyEnvironment(intensity = 0.85) {
+function updateSkyEnvironment(intensity = 0.92) {
   const envScene = new THREE.Scene();
   const envDome = new THREE.Mesh(new THREE.SphereGeometry(40, 16, 12), skyMat);
   envScene.add(envDome);
@@ -369,11 +436,11 @@ function updateSkyEnvironment(intensity = 0.85) {
   scene.environmentIntensity = intensity;
 }
 
-// Lighting Rig (calibrated for rich color saturation and crisp architectural shadows)
-const hemiLight = new THREE.HemisphereLight(0xd6eaff, 0x5c5246, 0.72);
+// Calibrated Outdoor + Warm Architectural Lighting Rig
+const hemiLight = new THREE.HemisphereLight(0xdceeff, 0x6c6052, 0.80);
 scene.add(hemiLight);
 
-const sunLight = new THREE.DirectionalLight(0xfff2da, 1.9);
+const sunLight = new THREE.DirectionalLight(0xfff1d8, 2.15);
 sunLight.position.set(-48, 38, 42);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(2048, 2048);
@@ -387,110 +454,111 @@ sunLight.shadow.bias = -0.0003;
 sunLight.shadow.normalBias = 0.04;
 scene.add(sunLight);
 
-// Smart Floor-Aware 3-Light Dynamic Interior Pool (keeps strictly 3 active PointLights for fast mobile FPS while lighting EVERY floor!)
+// Smart Floor-Aware 3-Light Dynamic Interior Pool (rich warm anime glow calibrated for Linear RGB)
 const INTERIOR_LIGHT_ZONES = [
   {
     // Mouri 3F Family Residence
     check: (bx, fy) => bx >= 10 && fy >= 5.6,
     lights: [
-      [17.5, 10.2, 9.6, 0xffe4b8, 7.5, 12],
-      [15.6, 6.8, 9.6, 0xffebd0, 6.5, 11],
-      [18.8, 7.0, 9.6, 0xffebd0, 6.5, 11],
+      [17.5, 10.2, 9.55, 0xffe4ba, 9.5, 13],
+      [15.4, 6.9, 9.55, 0xffebd0, 8.2, 12],
+      [18.7, 7.0, 9.55, 0xffebd0, 8.2, 12],
     ],
   },
   {
     // Mouri 2F Detective Agency
     check: (bx, fy) => bx >= 10 && fy >= 2.5,
     lights: [
-      [16.8, 7.8, 6.45, 0xfff0d4, 7.5, 12],
-      [16.8, 11.4, 6.35, 0xffe8c2, 6.5, 11],
-      [20.48, 9.2, 6.10, 0xffe6ba, 5.5, 10],
+      [16.8, 7.8, 6.45, 0xfff0d4, 10.0, 13],
+      [16.8, 11.4, 6.35, 0xffe6be, 8.5, 12],
+      [20.48, 9.2, 6.10, 0xffe4b8, 6.5, 11],
     ],
   },
   {
     // Mouri 1F Café Poirot & Entrance Stairwell
     check: (bx) => bx >= 10,
     lights: [
-      [16.6, 6.8, 2.85, 0xffd99e, 7.0, 11],
-      [17.2, 9.8, 2.85, 0xffe2b0, 7.0, 11],
-      [20.48, 6.6, 3.10, 0xffe8c2, 5.5, 10],
+      [16.5, 6.8, 2.85, 0xffd79b, 9.2, 12],
+      [17.2, 9.8, 2.85, 0xffe0ac, 9.2, 12],
+      [20.48, 6.6, 3.10, 0xffe6be, 6.5, 11],
     ],
   },
   {
     // Agasa B1 Underground Lab
     check: (bx, fy) => bx >= -8 && bx < 10 && fy < -0.6,
     lights: [
-      [-1.5, 15.2, -0.15, 0xe4f3ff, 8.5, 12],
-      [-2.8, 13.0, -0.15, 0xdcf0ff, 7.5, 11],
-      [0.4, 13.2, -0.10, 0xfff0d2, 6.0, 10],
+      [-1.5, 15.2, -0.15, 0xe4f3ff, 11.0, 13],
+      [-2.8, 13.0, -0.15, 0xdcf0ff, 9.5, 12],
+      [0.4, 13.2, -0.10, 0xffefd0, 7.5, 11],
     ],
   },
   {
     // Agasa 2F Bedrooms
     check: (bx, fy) => bx >= -8 && bx < 10 && fy >= 2.2,
     lights: [
-      [-2.8, 13.6, 6.05, 0xffe8c4, 7.0, 11],
-      [0.1, 13.4, 6.05, 0xffe8c4, 7.0, 11],
-      [-1.4, 16.2, 5.90, 0xfff0d6, 5.5, 10],
+      [-2.8, 13.6, 6.05, 0xffe8c2, 9.2, 12],
+      [0.1, 13.4, 6.05, 0xffe8c2, 9.2, 12],
+      [-1.4, 16.2, 5.90, 0xfff0d6, 7.0, 11],
     ],
   },
   {
     // Agasa 1F Living Room & Circular Kitchen
     check: (bx) => bx >= -8 && bx < 10,
     lights: [
-      [-2.8, 14.8, 3.15, 0xffe8c0, 7.0, 11],
-      [-0.6, 12.6, 3.15, 0xfff0d0, 7.0, 11],
-      [0.4, 16.0, 3.10, 0xffe8c0, 5.5, 10],
+      [-2.8, 14.8, 3.15, 0xffe6bc, 9.5, 12],
+      [-0.6, 12.6, 3.15, 0xffefce, 9.5, 12],
+      [0.4, 16.0, 3.10, 0xffe6bc, 7.2, 11],
     ],
   },
   {
-    // Kudo Residence 2F Gallery, Library Mezzanine & Shinichi/Master Bedrooms
+    // Kudo Residence 2F Gallery, Library Mezzanine & Bedrooms
     check: (bx, fy) => bx >= -25 && bx < -8 && fy >= 2.7,
     lights: [
-      [-11.2, 13.0, 6.65, 0xffe8c0, 7.5, 12],
-      [-11.0, 16.6, 6.65, 0xffe4b8, 7.0, 12],
-      [-18.6, 16.8, 6.55, 0xffd89c, 8.5, 14],
+      [-11.2, 13.0, 6.65, 0xffe6bc, 9.5, 13],
+      [-11.0, 16.6, 6.65, 0xffe2b4, 9.0, 13],
+      [-18.6, 16.8, 6.55, 0xffd79a, 10.5, 15],
     ],
   },
   {
-    // Kudo Residence 1F Foyer, 2-Story Sherlock Holmes Library & Parlor
+    // Kudo Residence 1F Foyer, 2-Story Library & Parlor
     check: (bx) => bx >= -25 && bx < -8,
     lights: [
-      [-14.8, 13.0, 3.45, 0xffe0a8, 7.5, 13],
-      [-19.1, 14.0, 4.25, 0xffd698, 9.5, 15],
-      [-11.5, 14.2, 3.25, 0xffe4b4, 5.5, 11],
+      [-14.8, 13.0, 3.45, 0xffdea4, 10.0, 14],
+      [-19.1, 14.0, 4.25, 0xffd496, 12.0, 16],
+      [-11.5, 14.2, 3.25, 0xffe2b2, 7.5, 12],
     ],
   },
   {
     // Teitan School 3F Music Room & Science Lab
     check: (bx, fy) => bx < -25 && fy >= 5.7,
     lights: [
-      [-40.2, 17.8, 10.1, 0xfff6e6, 8.5, 14],
-      [-35.0, 17.2, 10.1, 0xfff8ec, 7.5, 13],
-      [-30.2, 17.4, 10.1, 0xf2f8ff, 8.0, 14],
+      [-40.2, 17.8, 10.1, 0xfff6e4, 11.0, 15],
+      [-35.0, 17.2, 10.1, 0xfff8ec, 9.5, 14],
+      [-30.2, 17.4, 10.1, 0xf0f7ff, 10.5, 15],
     ],
   },
   {
     // Teitan School 2F Library & Class 2-A
     check: (bx, fy) => bx < -25 && fy >= 2.4,
     lights: [
-      [-40.2, 17.6, 6.8, 0xfff6e6, 8.5, 14],
-      [-34.6, 17.2, 6.8, 0xfff8ec, 7.5, 13],
-      [-29.2, 18.0, 6.8, 0xfff6e6, 7.5, 13],
+      [-40.2, 17.6, 6.8, 0xfff5e4, 11.0, 15],
+      [-34.6, 17.2, 6.8, 0xfff8ec, 9.5, 14],
+      [-29.2, 18.0, 6.8, 0xfff5e4, 9.5, 14],
     ],
   },
   {
     // Teitan School 1F Entrance, Class 1-B & Infirmary
     check: (bx) => bx < -25,
     lights: [
-      [-35.0, 16.5, 3.35, 0xfff6e6, 7.0, 13],
-      [-40.2, 17.6, 3.35, 0xfff8ec, 8.0, 14],
-      [-29.8, 18.2, 3.35, 0xfff6e6, 6.5, 13],
+      [-35.0, 16.5, 3.35, 0xfff5e4, 9.5, 14],
+      [-40.2, 17.6, 3.35, 0xfff8ec, 10.5, 15],
+      [-29.8, 18.2, 3.35, 0xfff5e4, 8.8, 14],
     ],
   },
 ];
+
 const activeInteriorLights = [0, 1, 2].map(() => {
-  const pt = new THREE.PointLight(0xfff0d0, 6.5, 12, 1.5);
+  const pt = new THREE.PointLight(0xfff0d0, 9.0, 13, 1.4);
   scene.add(pt);
   return pt;
 });
@@ -511,7 +579,7 @@ function updateInteriorLightZone(bx, feetY = 0.2) {
 }
 updateInteriorLightZone(16, 0.2);
 
-// Night Accent Lights Group (toggled dynamically in Sunset & Night modes)
+// Night Accent Lights Group
 const nightLightGroup = new THREE.Group();
 const nightPointSpecs = [
   [-35.0, 2.2, 6.2, 0xffd28c, 22, 24],
@@ -546,8 +614,8 @@ orbitControls.enabled = false;
 // ============================================================================
 const clueMeshes = [];
 const discoveredClues = new Set();
-const clueGeo = new THREE.OctahedronGeometry(0.13, 0);
-const clueRingGeo = new THREE.RingGeometry(0.22, 0.28, 24);
+const clueGeo = new THREE.OctahedronGeometry(0.12, 0);
+const clueRingGeo = new THREE.RingGeometry(0.20, 0.26, 24);
 
 CLUES.forEach((clue) => {
   const g = new THREE.Group();
@@ -567,7 +635,7 @@ CLUES.forEach((clue) => {
     color: 0xffe494,
     side: THREE.DoubleSide,
     transparent: true,
-    opacity: 0.75,
+    opacity: 0.72,
   });
   const ring = new THREE.Mesh(clueRingGeo, ringMat);
   ring.rotation.x = -Math.PI / 2;
@@ -579,7 +647,7 @@ CLUES.forEach((clue) => {
 });
 
 // ============================================================================
-// LOAD BEIKA TOWN GLB MODEL
+// LOAD BEIKA TOWN GLB MODEL (v9)
 // ============================================================================
 const emissiveMaterials = [];
 const loadingScreen = document.getElementById('loadingScreen');
@@ -589,7 +657,7 @@ const loadingText = document.getElementById('loadingText');
 
 const loader = new GLTFLoader();
 loader.load(
-  './models/beika_town.glb?v=8',
+  './models/beika_town.glb?v=9',
   (gltf) => {
     const root = gltf.scene;
     root.traverse((child) => {
@@ -600,16 +668,15 @@ loader.load(
         if (!m) return;
         const name = (m.name || '').toLowerCase();
 
-        // Improve texture sharpness at oblique angles (asphalt, brick, signs)
         if (m.map) {
           m.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
         }
 
-        // Translucent architectural & car glass so Cafe Poirot, 2F Office, Kudo Library, Agasa Lab & Beetle interior shine cleanly
+        // Translucent architectural & car glass
         if (name.includes('arch_glass') || name.includes('car_glass')) {
           isTranslucentGlass = true;
           m.transparent = true;
-          m.opacity = name.includes('car_glass') ? 0.34 : 0.22;
+          m.opacity = name.includes('car_glass') ? 0.34 : 0.20;
           m.roughness = 0.06;
           m.metalness = 0.16;
           m.depthWrite = false;
@@ -617,47 +684,46 @@ loader.load(
           return;
         }
 
-        // Alpha-transparent signs & decals (Mouri2F window lettering DoubleSide so reversed silhouette shows behind Kogoro's chair!)
-        if (name.includes('mouri_windowsign')) {
-          m.transparent = true;
-          m.alphaTest = 0.08;
-          m.side = THREE.DoubleSide;
-        } else if (
+        // Double-sided alpha signs & fabric curtains/noren
+        if (
+          name.includes('mouri_windowsign') ||
           name.includes('stopsign') ||
           name.includes('busstop') ||
           name.includes('roadtomare') ||
           name.includes('school_clock') ||
+          name.includes('wallclock') ||
           name.includes('postsym')
         ) {
           m.transparent = true;
           m.alphaTest = 0.08;
           m.side = THREE.DoubleSide;
+        } else if (name.includes('noren') || name.includes('curtain')) {
+          m.side = THREE.DoubleSide;
         }
 
-        // Live glowing CRT TV screen in Mouri 2F Office
+        // Glowing CRT TV screen in Mouri 2F
         if (name.includes('mouri_tvscreen')) {
           m.emissive = new THREE.Color(0xffffff);
           if (m.map) m.emissiveMap = m.map;
           m.emissiveIntensity = 0.65;
         }
 
-        // Identify window interiors, lanterns, lights & signage for realistic Day/Sunset/Night transitions
+        // Window glow, lamps & signs for Day / Sunset / Night transitions
         if (name.includes('interior_softglow') || name.includes('interior_warmglow')) {
           m.emissive = new THREE.Color(name.includes('warm') ? 0xffbb58 : 0xffe0a8);
-          emissiveMaterials.push({ mat: m, kind: 'window', dayIntensity: 0.06 });
+          emissiveMaterials.push({ mat: m, kind: 'window', dayIntensity: 0.08 });
         } else if (name.includes('lantern_glow') || name.includes('signal_')) {
           if (!m.emissive || m.emissive.getHex() === 0) {
             m.emissive = new THREE.Color(0xfff0cc);
           }
-          emissiveMaterials.push({ mat: m, kind: 'lamp', dayIntensity: 0.72 });
+          emissiveMaterials.push({ mat: m, kind: 'lamp', dayIntensity: 0.85 });
         } else if (
           name.includes('sign') ||
           name.includes('vend') ||
-          name.includes('bookshelf') ||
           name.includes('beikadept') ||
           name.includes('poirot_sign') ||
           name.includes('teitan_banner') ||
-          name.includes('clock') ||
+          name.includes('school_clock') ||
           name.includes('beikabooks')
         ) {
           if (!m.emissive || m.emissive.getHex() === 0) {
@@ -666,7 +732,7 @@ loader.load(
           if (m.map && !m.emissiveMap) {
             m.emissiveMap = m.map;
           }
-          emissiveMaterials.push({ mat: m, kind: 'sign', dayIntensity: 0.25 });
+          emissiveMaterials.push({ mat: m, kind: 'sign', dayIntensity: 0.22 });
         }
       });
       child.castShadow = !isTranslucentGlass;
@@ -674,8 +740,8 @@ loader.load(
     });
     scene.add(root);
 
-    // Place player at the iconic Beika hero view (responsive for desktop & mobile portrait!)
-    if (window.innerWidth / window.innerHeight < 0.85) {
+    // Place player at the iconic Beika hero view
+    if (isPortrait()) {
       setCameraLook(b2t(12.2, -6.8, 1.82), b2t(17.4, 5.4, 4.3));
     } else {
       setCameraLook(b2t(9.6, -6.2, 1.82), b2t(14.0, 6.2, 4.0));
@@ -686,8 +752,8 @@ loader.load(
     loadingPct.textContent = '100%';
     setTimeout(() => {
       loadingScreen.classList.add('fade-out');
-      setTimeout(() => loadingScreen.classList.add('hidden'), 460);
-    }, 180);
+      setTimeout(() => loadingScreen.classList.add('hidden'), 420);
+    }, 160);
   },
   (xhr) => {
     if (xhr.total > 0) {
@@ -705,22 +771,27 @@ loader.load(
 );
 
 // ============================================================================
-// WALKING / EXPLORATION CONTROLLER (Desktop WASD + Drag/PointerLock + Mobile Joystick)
+// SMOOTH WALKING CONTROLLER (Velocity Damping + Smooth Look + Sliding Collision)
 // ============================================================================
-let viewMode = 'walk'; // 'walk' | 'orbit'
-const playerPos = b2t(1.2, 1.6, 1.72);
+const isInstantMode = () => new URLSearchParams(window.location.search).get('instant') === '1';
+
+let viewMode = 'walk';
+const playerPos = b2t(9.6, -6.2, 1.82);
 let yaw = 0;
 let pitch = 0;
+let targetYaw = 0;
+let targetPitch = 0;
+let velX = 0;
+let velZ = 0;
 let velY = 0;
 let onGround = true;
+let walkBobPhase = 0;
 
 const keys = new Set();
 let isDragging = false;
 let lastPtrX = 0;
 let lastPtrY = 0;
 let joyVec = { x: 0, y: 0 };
-
-// Smooth camera fly animation state
 let flyAnim = null;
 
 function setCameraLook(pos, target) {
@@ -728,102 +799,95 @@ function setCameraLook(pos, target) {
   camera.position.copy(pos);
   const dir = new THREE.Vector3().subVectors(target, pos).normalize();
   yaw = Math.atan2(-dir.x, -dir.z);
-  pitch = Math.asin(THREE.MathUtils.clamp(dir.y, -0.85, 0.85));
+  pitch = Math.asin(THREE.MathUtils.clamp(dir.y, -0.88, 0.88));
+  targetYaw = yaw;
+  targetPitch = pitch;
+  velX = 0;
+  velZ = 0;
   applyWalkCamera();
 }
 
-function applyWalkCamera() {
-  camera.position.copy(playerPos);
+function applyWalkCamera(bobOffset = 0) {
+  camera.position.set(playerPos.x, playerPos.y + bobOffset, playerPos.z);
   camera.rotation.order = 'YXZ';
   camera.rotation.y = yaw;
   camera.rotation.x = pitch;
   camera.rotation.z = 0;
 }
 
+function isInsideBuilding(bx, by) {
+  if (bx >= 13.7 && bx <= 21.4 && by >= 4.4 && by <= 13.7) return true; // Mouri
+  if (bx >= -4.7 && bx <= 1.5 && by >= 10.3 && by <= 17.6) return true; // Agasa
+  if (bx >= -21.5 && bx <= -9.5 && by >= 9.3 && by <= 18.8) return true; // Kudo
+  if (bx >= -43.6 && bx <= -26.4 && by >= 13.9 && by <= 21.2) return true; // Teitan
+  return false;
+}
+
 function getGroundHeight(tx, tz, currentFeetY = 0.16) {
   const by = -tz;
 
-  // 1. Mouri Detective Agency Building — FULL 3 FLOORS (1F Café + 1F->2F Stairs + 2F Agency + 2F->3F Stairs + 3F Home!)
+  // 1. Mouri Building (1F / 2F / 3F + continuous East Stairwell)
   if (tx >= 13.85 && tx <= 21.30 && by >= 4.45 && by <= 13.65) {
-    // East Stairwell (X in [19.72, 21.26]):
     if (tx >= 19.72) {
-      // Flight 2: 2F -> 3F (Y = 9.50..12.85, Z = 3.88..7.24)
       if (by >= 9.48 && by <= 12.92 && currentFeetY >= 3.0) {
         const t2 = THREE.MathUtils.clamp((by - 9.55) / (12.80 - 9.55), 0, 1);
         return 3.88 + t2 * (7.24 - 3.88);
       }
-      // 3F Stair Landing (Y > 12.85)
       if (by > 12.85 && currentFeetY >= 5.8) return 7.24;
-      // Flight 1: 1F -> 2F (Y = 4.55..8.55, Z = 0.16..3.88)
       if (by >= 4.50 && by <= 8.55 && currentFeetY < 5.0) {
         const t1 = THREE.MathUtils.clamp((by - 4.65) / (8.40 - 4.65), 0, 1);
         return 0.16 + t1 * (3.88 - 0.16);
       }
-      // 2F Stair Landing (Y = 8.40..9.55)
       if (by >= 8.40 && by <= 9.60 && currentFeetY >= 2.5) return 3.88;
     }
-    // 3F Mouri Family Residence (Z = 7.24)
     if (currentFeetY >= 5.8 && by >= 5.50) return 7.24;
-    // 2F Mouri Detective Agency (Z = 3.88)
     if (currentFeetY >= 2.5) return 3.88;
-    // 1F Café Poirot Hardwood Floor (Z = 0.24)
     if (tx <= 19.58 && by <= 11.95) return 0.24;
   }
 
-  // 2. Kudo Residence — FULL 2 FLOORS (1F Foyer & 2-Story Library + Grand Carpeted Staircase + 2F Mezzanine & Bedrooms!)
+  // 2. Kudo Residence (1F + Grand Staircase + 2F Mezzanine & Bedrooms)
   if (tx >= -16.6 && tx <= -13.0 && by >= 8.0 && by <= 10.75) {
     const t = THREE.MathUtils.clamp((by - 8.1) / (9.45 - 8.1), 0, 1);
     return 0.18 + t * (0.85 - 0.18);
   }
   if (tx >= -21.45 && tx <= -9.60 && by >= 9.25 && by <= 18.75) {
-    // Grand Carpeted Staircase 1F -> 2F (X in [-15.95, -13.65], Y in [14.35, 17.45], Z = 0.85 -> 4.28)
     if (tx >= -15.98 && tx <= -13.62 && by >= 14.35 && by <= 17.45) {
       const t = THREE.MathUtils.clamp((by - 14.42) / (17.38 - 14.42), 0, 1);
       return 0.85 + t * (4.28 - 0.85);
     }
-    // 2F East Wing, North Landing, Front Alcove & Walkable 2F Library Mezzanine Catwalk (Z = 4.28)
-    if (currentFeetY >= 2.75 && (tx >= -16.75 || by >= 16.82)) {
-      return 4.28;
-    }
+    if (currentFeetY >= 2.75 && (tx >= -16.75 || by >= 16.82)) return 4.28;
     return 0.85;
   }
 
-  // 3. Professor Agasa's House — FULL 3 LEVELS (B1 Underground Lab + 1F Living/Circular Kitchen + 2F Bedrooms!)
+  // 3. Professor Agasa's House (B1 + 1F + 2F)
   if (tx >= -3.0 && tx <= -0.2 && by >= 8.35 && by <= 10.35 && currentFeetY >= -0.4) {
     const t = THREE.MathUtils.clamp((by - 8.45) / (9.2 - 8.45), 0, 1);
     return 0.18 + t * (0.62 - 0.18);
   }
   if (tx >= -4.60 && tx <= 1.42 && by >= 10.35 && by <= 17.58) {
-    // 1F -> B1 Downward Stairwell (X in [0.20, 1.32], Y in [11.35, 14.48], Z = 0.62 down to -2.42)
     if (tx >= 0.20 && tx <= 1.32 && by >= 11.35 && by <= 14.48 && currentFeetY < 2.0) {
       const tb = THREE.MathUtils.clamp((by - 11.42) / (14.38 - 11.42), 0, 1);
       return 0.62 - tb * (0.62 - (-2.42));
     }
-    // 1F -> 2F Upward Stairwell along North Wall (Y in [16.36, 17.42], X in [-2.35, 0.85], Z = 0.62 up to 3.73)
     if (by >= 16.36 && by <= 17.42 && tx >= -2.35 && tx <= 0.85 && currentFeetY >= -0.4) {
       const tu = THREE.MathUtils.clamp((tx - (-2.25)) / (0.72 - (-2.25)), 0, 1);
       return 0.62 + tu * (3.73 - 0.62);
     }
-    // 2F Bedrooms Floor (Z = 3.73)
     if (currentFeetY >= 2.2) return 3.73;
-    // B1 Underground Laboratory Floor (Z = -2.42)
     if (currentFeetY < -0.7) return -2.42;
-    // 1F Living & Circular Kitchen Floor (Z = 0.62)
     return 0.62;
   }
 
-  // 4. Teitan Elementary School — FULL 3 FLOORS (1F + 1F->2F East Stairs + 2F Library + 2F->3F NE Stairs + 3F Music/Science!)
+  // 4. Teitan Elementary School (1F + 2F + 3F)
   if (tx >= -36.9 && tx <= -33.1 && by >= 13.05 && by <= 13.95) {
     const t = THREE.MathUtils.clamp((by - 13.15) / (13.90 - 13.15), 0, 1);
     return 0.16 + t * (0.63 - 0.16);
   }
   if (tx >= -43.55 && tx <= -26.45 && by >= 13.95 && by <= 21.15) {
-    // Flight 1: 1F -> 2F East Stairwell (X in [-28.08, -26.58], Y in [15.10, 19.25], Z = 0.63 -> 4.04)
     if (tx >= -28.08 && tx <= -26.58 && by >= 15.10 && by <= 19.25 && currentFeetY < 5.2) {
       const t1 = THREE.MathUtils.clamp((by - 15.20) / (19.15 - 15.20), 0, 1);
       return 0.63 + t1 * (4.04 - 0.63);
     }
-    // Flight 2: 2F -> 3F North-East Stairwell (Y in [19.58, 21.02], X in [-32.35, -28.25], Z = 4.04 -> 7.39)
     if (by >= 19.58 && by <= 21.02 && tx >= -32.35 && tx <= -28.25 && currentFeetY >= 3.0) {
       const t2 = THREE.MathUtils.clamp((-28.30 - tx) / (-28.30 - (-32.25)), 0, 1);
       return 4.04 + t2 * (7.39 - 4.04);
@@ -833,144 +897,119 @@ function getGroundHeight(tx, tz, currentFeetY = 0.16) {
     return 0.63;
   }
 
-  // 5. Sidewalks & residential plots sit at y = 0.16m; asphalt street sits at y = 0.0m
   if (by > 1.5 || by < -5.5) return 0.16;
   return 0.0;
 }
 
+// Generous, forgiving indoor & outdoor collision
 function collides(nx, nz, currentFeetY = 0.16) {
   const by = -nz;
   if (nx < WORLD_BOUNDS.minX || nx > WORLD_BOUNDS.maxX || by < WORLD_BOUNDS.minY || by > WORLD_BOUNDS.maxY) {
     return true;
   }
-  const pad = 0.34;
+  const pad = 0.28;
   for (const c of COLLIDERS) {
     if (nx > c.minX - pad && nx < c.maxX + pad && by > c.minY - pad && by < c.maxY + pad) {
       return true;
     }
   }
 
-  // A. Dedicated 3-Story Collision for Mouri Building (1F Café Poirot + 2F Agency + 3F Mouri Residence!)
+  // A. Mouri Building (1F / 2F / 3F)
   if (nx >= 13.45 && nx <= 21.75 && by >= 4.25 && by <= 13.95) {
-    if (nx < 14.18 || nx > 21.05 || by > 13.42) return true;
+    if (nx < 14.12 || nx > 21.10 || by > 13.48) return true;
 
     if (currentFeetY >= 5.8) {
-      // --- 3F MOURI FAMILY RESIDENCE ---
-      if (by < 5.72) return true; // Front balcony glass wall
-      // Stairwell divider at X=19.68 (OPEN doorway at Y in [12.32, 13.45]!)
-      if (nx > 19.44 && nx < 19.90 && by < 12.32) return true;
-      // Bedroom partition at Y=8.42 (OPEN doorways: Ran X in [14.95, 15.95], Kogoro/Conan X in [17.70, 18.60])
-      if (by > 8.24 && by < 8.60 && !(nx > 14.92 && nx < 15.98) && !(nx > 17.68 && nx < 18.62) && nx < 19.65) return true;
-      // Center wall dividing Ran & Kogoro/Conan bedrooms
-      if (nx > 16.60 && nx < 16.96 && by < 8.42) return true;
-      // Open kitchen divider at X=15.72 (wide Noren doorway Y in [9.95, 12.15])
-      if (nx > 15.54 && nx < 15.90 && by > 8.55 && !(by > 9.95 && by < 12.15)) return true;
-      // Kotatsu low table gentle clearance
-      if (nx > 16.75 && nx < 18.35 && by > 9.50 && by < 10.80) return true;
+      if (by < 5.68) return true;
+      if (nx > 19.48 && nx < 19.86 && by < 12.22) return true;
+      if (by > 8.26 && by < 8.58 && !(nx > 14.82 && nx < 16.08) && !(nx > 17.58 && nx < 18.72) && nx < 19.65) return true;
+      if (nx > 16.64 && nx < 16.92 && by < 8.42) return true;
+      if (nx > 15.56 && nx < 15.86 && by > 8.55 && !(by > 9.85 && by < 12.25)) return true;
+      if (nx > 16.82 && nx < 18.28 && by > 9.56 && by < 10.74) return true;
       return false;
     } else if (currentFeetY >= 2.55) {
-      // --- 2F MOURI DETECTIVE AGENCY ---
-      if (by < 4.92 && nx < 19.72) return true; // Front panoramic window wall
-      // Stairwell partition at X=19.68 (OPEN agency doorway at Y in [8.32, 9.52]!)
-      if (nx > 19.44 && nx < 19.90 && !(by > 8.32 && by < 9.52)) return true;
-      // Partitioned Tea Room with Blue Noren Curtain (X < 16.25, Y > 10.65; open Noren doorway Y in [11.45, 12.55])
-      if (nx < 16.32 && by > 10.48 && by < 10.82) return true;
-      if (nx > 16.08 && nx < 16.42 && by > 10.65 && !(by > 11.45 && by < 12.55)) return true;
-      // Canon Furniture: Kogoro's centered desk, facing yellow sofas & coffee table
-      if (nx > 15.72 && nx < 17.78 && by > 5.10 && by < 6.20) return true;
-      if (nx > 15.42 && nx < 17.68 && by > 6.62 && by < 7.48) return true;
-      if (nx > 15.42 && nx < 17.68 && by > 8.62 && by < 9.48) return true;
-      if (nx > 15.78 && nx < 17.32 && by > 7.68 && by < 8.42) return true;
+      if (by < 4.88 && nx < 19.72) return true;
+      if (nx > 19.48 && nx < 19.86 && !(by > 8.22 && by < 9.62)) return true;
+      if (nx < 16.30 && by > 10.50 && by < 10.80) return true;
+      if (nx > 16.10 && nx < 16.40 && by > 10.65 && !(by > 11.35 && by < 12.65)) return true;
+      if (nx > 15.78 && nx < 17.72 && by > 5.15 && by < 6.15) return true;
+      if (nx > 15.48 && nx < 17.62 && by > 6.66 && by < 7.44) return true;
+      if (nx > 15.48 && nx < 17.62 && by > 8.66 && by < 9.44) return true;
+      if (nx > 15.84 && nx < 17.26 && by > 7.72 && by < 8.38) return true;
       return false;
     } else {
-      // --- 1F CAFÉ POIROT & STAIRWELL ---
-      if (nx > 19.38 && nx < 19.86 && by > 4.35) return true; // Divider between Café & Stairwell
-      if (nx < 18.02 && by > 4.26 && by < 4.82) return true; // Front display window (doorway X in [18.04, 19.36])
-      if (nx < 19.55 && by > 11.72) return true; // Rear kitchen/WC wall
-      if (nx > 17.42 && nx < 19.55 && by > 6.18 && by < 11.08) return true; // East bar counter & stools
-      if (nx < 15.82 && by > 5.55 && by < 11.02) return true; // West banquette sofa & tables
+      if (nx > 19.42 && nx < 19.84 && by > 4.35) return true;
+      if (nx < 17.95 && by > 4.26 && by < 4.78) return true;
+      if (nx < 19.55 && by > 11.75) return true;
+      if (nx > 17.48 && nx < 19.55 && by > 6.24 && by < 11.02) return true;
+      if (nx < 15.76 && by > 5.60 && by < 10.96) return true;
       return false;
     }
   }
 
-  // B. Dedicated 2-Story Collision for Kudo Residence (1F Foyer/Library/Parlor + 2F Gallery/Mezzanine/Bedrooms!)
+  // B. Kudo Residence (1F / 2F)
   if (nx >= -21.85 && nx <= -9.15 && by >= 8.95 && by <= 19.15) {
-    if (nx < -21.08 || nx > -9.95 || by > 18.38) return true;
+    if (nx < -21.12 || nx > -9.90 || by > 18.42) return true;
     if (currentFeetY >= 2.75) {
-      // --- 2F KUDO GALLERY, LIBRARY MEZZANINE & BEDROOMS ---
-      if (by < 11.18) return true; // Front 2F walls/windows
-      // Library Mezzanine brass balustrade (prevent falling off catwalk into 1F library!)
-      if (nx < -16.65 && by < 17.08) return true;
-      // 2F Stairwell safety railings (West X=-16.0, East X=-13.6, South Y=14.32; North Y=17.42 is open!)
-      if (by > 14.18 && by < 14.48 && nx > -16.05 && nx < -13.55) return true;
-      if (by > 14.32 && by < 17.35 && ((nx > -16.15 && nx < -15.85) || (nx > -13.75 && nx < -13.45))) return true;
-      // Bedroom partitions (Shinichi South-East doorway Y in [12.55, 14.20], Master North-East doorway Y in [16.50, 18.25])
-      if (nx > -12.38 && by > 14.54 && by < 14.86) return true;
-      if (nx > -12.50 && nx < -12.20 && !(by > 12.55 && by < 14.20) && !(by > 16.50 && by < 18.25)) return true;
+      if (by < 11.14) return true;
+      if (nx < -16.65 && by < 17.05) return true;
+      if (by > 14.20 && by < 14.46 && nx > -16.05 && nx < -13.55) return true;
+      if (by > 14.32 && by < 17.35 && ((nx > -16.12 && nx < -15.88) || (nx > -13.72 && nx < -13.48))) return true;
+      if (nx > -12.38 && by > 14.56 && by < 14.84) return true;
+      if (nx > -12.48 && nx < -12.22 && !(by > 12.45 && by < 14.30) && !(by > 16.40 && by < 18.30)) return true;
       return false;
     } else {
-      // --- 1F KUDO FOYER, 2-STORY LIBRARY & PARLOR ---
-      if (nx < -16.70 && by < 9.68) return true;
-      if (nx > -17.15 && nx < -16.45 && by < 10.95) return true;
-      if (nx >= -16.70 && by < 11.15 && (nx < -15.62 || nx > -13.98)) return true; // Open mahogany double doors!
-      if (nx > -19.82 && nx < -18.28 && by > 13.08 && by < 14.92) return true; // Study table
-      if (nx < -20.42 && by > 13.05 && by < 14.95) return true; // Stone fireplace
-      if (nx > -12.35 && nx < -10.35 && by > 12.85 && by < 15.65) return true; // East parlor sofa/table
+      if (nx < -16.70 && by < 9.65) return true;
+      if (nx > -17.12 && nx < -16.48 && by < 10.92) return true;
+      if (nx >= -16.70 && by < 11.12 && (nx < -15.72 || nx > -13.88)) return true;
+      if (nx > -19.76 && nx < -18.34 && by > 13.14 && by < 14.86) return true;
+      if (nx < -20.46 && by > 13.08 && by < 14.92) return true;
+      if (nx > -12.30 && nx < -10.40 && by > 12.90 && by < 15.60) return true;
       return false;
     }
   }
 
-  // C. Dedicated 3-Level Collision for Professor Agasa's House (B1 Underground Lab + 1F Living/Kitchen + 2F Bedrooms!)
-  if (currentFeetY >= -0.7 && Math.hypot(nx - (-4.65), by - 11.45) < 1.88) return true;
+  // C. Professor Agasa's House (B1 / 1F / 2F)
+  if (currentFeetY >= -0.7 && Math.hypot(nx - (-4.65), by - 11.45) < 1.82) return true;
   if (nx >= -4.90 && nx <= 1.65 && by >= 10.12 && by <= 17.85) {
-    if (nx < -4.34 || nx > 1.22 || by > 17.34) return true;
+    if (nx < -4.38 || nx > 1.26 || by > 17.38) return true;
     if (currentFeetY < -0.7) {
-      // --- B1 UNDERGROUND LAB ---
-      if (by < 10.68) return true;
-      if (by > 16.42) return true; // North blueprint & Conan gadgets workbench
-      if (nx < -3.52 && by > 11.45 && by < 16.25) return true; // West Haibara APTX-4869 workstation
+      if (by < 10.64) return true;
+      if (by > 16.46) return true;
+      if (nx < -3.56 && by > 11.50 && by < 16.20) return true;
       return false;
     } else if (currentFeetY >= 2.2) {
-      // --- 2F BEDROOMS ---
-      if (by < 10.68) return true;
-      // 2F Stairwell safety rail along South edge (Y=16.30, X in [-2.35, 0.78])
-      if (by > 16.14 && by < 16.44 && nx > -2.35 && nx < 0.78) return true;
-      // Center partial room divider between Haibara & Agasa bedrooms
-      if (nx > -1.72 && nx < -1.38 && by < 14.28) return true;
+      if (by < 10.64) return true;
+      if (by > 16.16 && by < 16.42 && nx > -2.35 && nx < 0.78) return true;
+      if (nx > -1.70 && nx < -1.40 && by < 14.22) return true;
       return false;
     } else {
-      // --- 1F LIVING ROOM & CIRCULAR KITCHEN ---
-      if (by < 10.68 && (nx < -2.12 || nx > -1.08)) return true; // Open oak porthole front door!
-      if (nx > -0.02 && nx < 0.30 && by > 11.35 && by < 14.55) return true; // B1 stairwell guardrail
-      if (Math.hypot(nx - (-0.72), by - 12.85) < 1.04) return true; // Circular kitchen island
-      if (nx < -3.45 && by > 13.50 && by < 15.85) return true; // Green living sofa
-      if (nx > -3.18 && nx < -2.32 && by > 14.00 && by < 15.32) return true; // Coffee table
+      if (by < 10.64 && (nx < -2.20 || nx > -1.00)) return true;
+      if (nx > 0.00 && nx < 0.28 && by > 11.35 && by < 14.55) return true;
+      if (Math.hypot(nx - (-0.72), by - 12.85) < 0.96) return true; // Circular island
+      if (nx < -3.50 && by > 13.55 && by < 15.80) return true; // Green sofa
+      if (nx > -3.14 && nx < -2.36 && by > 14.05 && by < 15.26) return true; // Coffee table
+      if (nx > 0.62 && nx < 1.28 && by > 14.88 && by < 15.52) return true; // Relocated fridge
       return false;
     }
   }
 
-  // D. Dedicated 3-Story Collision for Teitan Elementary School (1F + 2F + 3F!)
+  // D. Teitan Elementary School (1F / 2F / 3F)
   if (nx >= -43.85 && nx <= -26.15 && by >= 13.72 && by <= 21.45) {
-    if (nx < -43.08 || nx > -26.70 || by > 20.88) return true;
+    if (nx < -43.12 || nx > -26.66 || by > 20.92) return true;
     if (currentFeetY >= 5.7) {
-      // --- 3F MUSIC ROOM & SCIENCE LAB ---
-      if (by < 14.32) return true;
-      // 3F Safety guardrail around 2F->3F stairwell (Y=19.56, X in [-32.35, -28.25])
-      if (by > 19.40 && by < 19.72 && nx > -32.35 && nx < -28.25) return true;
-      if (nx < -40.75 && by > 17.65 && by < 19.85) return true; // Black Grand Piano on stage
+      if (by < 14.28) return true;
+      if (by > 19.42 && by < 19.70 && nx > -32.35 && nx < -28.25) return true;
+      if (nx < -40.78 && by > 17.70 && by < 19.80) return true;
       return false;
     } else if (currentFeetY >= 2.4) {
-      // --- 2F SCHOOL LIBRARY & CLASS 2-A ---
-      if (by < 14.32) return true;
-      // 2F Safety guardrail around 1F->2F East stairwell (X=-28.12, Y in [15.10, 19.25])
-      if (nx > -28.28 && nx < -27.96 && by > 15.05 && by < 19.25) return true;
+      if (by < 14.28) return true;
+      if (nx > -28.26 && nx < -27.98 && by > 15.05 && by < 19.25) return true;
       return false;
     } else {
-      // --- 1F SHOE-LOCKER HALL, CLASS 1-B & INFIRMARY ---
-      if (by < 14.30 && (nx < -36.45 || nx > -33.55)) return true; // Open central sliding glass doors!
-      if (by > 14.42 && by < 16.88 && ((nx > -36.78 && nx < -36.12) || (nx > -33.88 && nx < -33.22))) return true;
-      if (nx < -41.55 && by > 16.95 && by < 18.35) return true; // Teacher podium
-      if (nx > -31.50 && nx < -29.35 && by > 19.75) return true; // Infirmary bed
+      if (by < 14.26 && (nx < -36.55 || nx > -33.45)) return true;
+      if (by > 14.45 && by < 16.82 && ((nx > -36.74 && nx < -36.16) || (nx > -33.84 && nx < -33.26))) return true;
+      if (nx < -41.58 && by > 17.00 && by < 18.30) return true;
+      if (nx > -31.46 && nx < -29.38 && by > 19.80) return true;
       return false;
     }
   }
@@ -978,16 +1017,63 @@ function collides(nx, nz, currentFeetY = 0.16) {
   return false;
 }
 
-// Keyboard listeners
+// Smooth sliding movement with doorway corner-assist
+function trySlideMove(dx, dz, feetY) {
+  if (!collides(playerPos.x + dx, playerPos.z + dz, feetY)) {
+    playerPos.x += dx;
+    playerPos.z += dz;
+    return;
+  }
+  let moved = false;
+  if (!collides(playerPos.x + dx, playerPos.z, feetY)) {
+    playerPos.x += dx;
+    moved = true;
+  }
+  if (!collides(playerPos.x, playerPos.z + dz, feetY)) {
+    playerPos.z += dz;
+    moved = true;
+  }
+  if (!moved) {
+    // Gentle doorway corner nudge so player glides past door jambs cleanly
+    const nudges = [0.16, -0.16];
+    if (Math.abs(dz) > Math.abs(dx)) {
+      for (const n of nudges) {
+        if (!collides(playerPos.x + n, playerPos.z + dz, feetY)) {
+          playerPos.x += n * 0.35;
+          playerPos.z += dz * 0.85;
+          return;
+        }
+      }
+    } else {
+      for (const n of nudges) {
+        if (!collides(playerPos.x + dx, playerPos.z + n, feetY)) {
+          playerPos.x += dx * 0.85;
+          playerPos.z += n * 0.35;
+          return;
+        }
+      }
+    }
+  }
+}
+
+// ============================================================================
+// INPUT LISTENERS (Keyboard, Smooth Drag-Look, PointerLock, Joystick)
+// ============================================================================
+let activeNearClue = null;
+let activeNearStair = null;
+
 window.addEventListener('keydown', (e) => {
   keys.add(e.code);
-  if (e.code === 'KeyE' && activeNearClue) {
-    collectClue(activeNearClue);
+  if (e.code === 'KeyF') {
+    if (activeNearClue) {
+      collectClue(activeNearClue);
+    } else if (activeNearStair) {
+      teleportTo(activeNearStair.targetSpot, true);
+    }
   }
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
 
-// Mouse drag & Pointer Lock look in Walk mode
 const crosshair = document.getElementById('crosshair');
 const btnPointerLock = document.getElementById('btnPointerLock');
 
@@ -1013,8 +1099,8 @@ canvas.addEventListener('pointerdown', (e) => {
 window.addEventListener('pointermove', (e) => {
   if (viewMode !== 'walk') return;
   if (document.pointerLockElement === canvas) {
-    yaw -= e.movementX * 0.0022;
-    pitch = THREE.MathUtils.clamp(pitch - e.movementY * 0.0022, -1.15, 1.15);
+    targetYaw -= e.movementX * 0.0021;
+    targetPitch = THREE.MathUtils.clamp(targetPitch - e.movementY * 0.0021, -1.18, 1.18);
     return;
   }
   if (!isDragging) return;
@@ -1022,15 +1108,16 @@ window.addEventListener('pointermove', (e) => {
   const dy = e.clientY - lastPtrY;
   lastPtrX = e.clientX;
   lastPtrY = e.clientY;
-  yaw -= dx * 0.0045;
-  pitch = THREE.MathUtils.clamp(pitch - dy * 0.004, -1.15, 1.15);
+  // Smooth natural Street-View grab-pan feel
+  targetYaw += dx * 0.0042;
+  targetPitch = THREE.MathUtils.clamp(targetPitch + dy * 0.0036, -1.18, 1.18);
 });
 
 window.addEventListener('pointerup', () => {
   isDragging = false;
 });
 
-// Click directly on a 3D Clue Diamond to inspect it
+// Click directly on a 3D Clue Diamond
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2();
 let downPos = { x: 0, y: 0 };
@@ -1050,14 +1137,12 @@ canvas.addEventListener('pointerup', (e) => {
   }
 });
 
-// Mobile Virtual Joystick Setup
+// Mobile Virtual Joystick
 const joystickZone = document.getElementById('joystickZone');
 const joystickBase = document.getElementById('joystickBase');
 const joystickKnob = document.getElementById('joystickKnob');
 const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-if (isTouchDevice) {
-  joystickZone.classList.remove('hidden');
-}
+if (isTouchDevice) joystickZone.classList.remove('hidden');
 
 let joyPointerId = null;
 const maxJoyR = 36;
@@ -1083,10 +1168,8 @@ joystickBase.addEventListener('pointercancel', resetJoystick);
 
 function updateJoystick(e) {
   const rect = joystickBase.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-  let dx = e.clientX - cx;
-  let dy = e.clientY - cy;
+  let dx = e.clientX - (rect.left + rect.width / 2);
+  let dy = e.clientY - (rect.top + rect.height / 2);
   const dist = Math.hypot(dx, dy);
   if (dist > maxJoyR) {
     dx = (dx / dist) * maxJoyR;
@@ -1098,29 +1181,149 @@ function updateJoystick(e) {
 }
 
 // ============================================================================
-// UI CONTROLS: MODE, TIME OF DAY, TELEPORT, CLUES, MINI-MAP, PWA INSTALL
+// UI CONTROLS: 2-TIER BUILDING + FLOOR SWITCHER, NON-BLOCKING TOAST, CLUES
 // ============================================================================
 const btnWalk = document.getElementById('btnWalk');
 const btnOrbit = document.getElementById('btnOrbit');
 const btnDay = document.getElementById('btnDay');
 const btnSunset = document.getElementById('btnSunset');
 const btnNight = document.getElementById('btnNight');
-const infoCard = document.getElementById('infoCard');
-const infoTag = document.getElementById('infoTag');
-const infoTitle = document.getElementById('infoTitle');
-const infoDesc = document.getElementById('infoDesc');
+const badgeCount = document.getElementById('badgeCount');
+const floorBadge = document.getElementById('floorBadge');
+const floorPanel = document.getElementById('floorPanel');
+const floorPanelTitle = document.getElementById('floorPanelTitle');
+const floorList = document.getElementById('floorList');
+const stairPrompt = document.getElementById('stairPrompt');
+const stairPromptText = document.getElementById('stairPromptText');
 const cluePrompt = document.getElementById('cluePrompt');
 const cluePromptText = document.getElementById('cluePromptText');
-const badgeCount = document.getElementById('badgeCount');
+const toastBar = document.getElementById('toastBar');
+const toastTag = document.getElementById('toastTag');
+const toastTitle = document.getElementById('toastTitle');
+const toastDesc = document.getElementById('toastDesc');
 
-function showInfo(tag, title, desc) {
-  infoTag.textContent = tag;
-  infoTitle.textContent = title;
-  infoDesc.textContent = desc;
-  infoCard.classList.remove('hidden');
+let toastTimer = null;
+function showToast(tag, title, desc, durationMs = 4500) {
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTag.textContent = tag;
+  toastTitle.textContent = title;
+  toastDesc.textContent = desc;
+  toastBar.classList.remove('hidden', 'fade-out');
+  toastTimer = setTimeout(() => {
+    toastBar.classList.add('fade-out');
+    setTimeout(() => toastBar.classList.add('hidden'), 300);
+  }, durationMs);
+}
+document.getElementById('toastClose').onclick = () => {
+  if (toastTimer) clearTimeout(toastTimer);
+  toastBar.classList.add('hidden');
+};
+
+badgeCount.addEventListener('click', () => {
+  showToast('偵探集章', `已發現 ${discoveredClues.size} / ${CLUES.length} 枚彩蛋`, '走近各棟建築內的發光金菱形按 F 或點擊收集！', 4000);
+});
+
+let currentPanelBuilding = null;
+let currentActiveSpot = null;
+
+function renderFloorPanel(buildingKey, activeSpot = null) {
+  const b = BUILDINGS[buildingKey];
+  if (!b || !b.floors || b.floors.length === 0) {
+    currentPanelBuilding = null;
+    floorPanel.classList.add('hidden');
+    return;
+  }
+  if (currentPanelBuilding !== buildingKey) {
+    currentPanelBuilding = buildingKey;
+    floorPanelTitle.textContent = `${b.name}・樓層`;
+    floorList.innerHTML = '';
+    b.floors.forEach((f) => {
+      const btn = document.createElement('button');
+      btn.className = 'floor-btn';
+      btn.dataset.spot = f.spot;
+      btn.innerHTML = `<span class="floor-code">${f.code}</span><span class="floor-name">${f.label}</span>`;
+      btn.addEventListener('click', () => teleportTo(f.spot, true));
+      floorList.appendChild(btn);
+    });
+  }
+  floorPanel.classList.remove('hidden');
+  if (activeSpot) {
+    currentActiveSpot = activeSpot;
+    floorList.querySelectorAll('.floor-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.spot === activeSpot);
+    });
+  }
 }
 
-document.getElementById('infoClose').onclick = () => infoCard.classList.add('hidden');
+const dockBtns = Array.from(document.querySelectorAll('.dock-btn'));
+function setActiveBuildingDock(buildingKey) {
+  dockBtns.forEach((b) => b.classList.toggle('active', b.dataset.building === buildingKey));
+}
+
+function teleportTo(key, showNotice = true) {
+  const lm = LANDMARKS[key];
+  if (!lm) return;
+
+  setActiveBuildingDock(lm.building);
+  renderFloorPanel(lm.building, key);
+
+  if (viewMode === 'walk') {
+    const startPos = playerPos.clone();
+    const endPos = lm.walkPos.clone();
+    const dir = new THREE.Vector3().subVectors(lm.lookAt, endPos).normalize();
+    const endYaw = Math.atan2(-dir.x, -dir.z);
+    const endPitch = Math.asin(THREE.MathUtils.clamp(dir.y, -0.88, 0.88));
+    velX = 0;
+    velZ = 0;
+    velY = 0;
+    onGround = true;
+
+    if (isInstantMode()) {
+      playerPos.copy(endPos);
+      yaw = endYaw;
+      pitch = endPitch;
+      targetYaw = endYaw;
+      targetPitch = endPitch;
+      flyAnim = null;
+      // Immediately snap FOV for crisp instant captures
+      const desiredFov = isInsideBuilding(endPos.x, -endPos.z) ? indoorFov() : outdoorFov();
+      if (Math.abs(camera.fov - desiredFov) > 0.1) {
+        camera.fov = desiredFov;
+        camera.updateProjectionMatrix();
+      }
+      applyWalkCamera(0);
+    } else {
+      flyAnim = { t: 0, duration: 0.58, startPos, endPos, startYaw: yaw, endYaw, startPitch: pitch, endPitch };
+    }
+  } else {
+    camera.position.copy(lm.orbitPos);
+    orbitControls.target.copy(lm.orbitTarget);
+    orbitControls.update();
+  }
+
+  if (showNotice && !isInstantMode()) {
+    showToast(lm.tag, lm.name, lm.desc);
+  }
+}
+
+// Expose helper for clean QA & testing
+window.__beikaTeleport = (spot) => teleportTo(spot, false);
+
+dockBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const bKey = btn.dataset.building;
+    const b = BUILDINGS[bKey];
+    if (b) teleportTo(b.defaultSpot, true);
+  });
+});
+
+stairPrompt.addEventListener('click', () => {
+  if (activeNearStair) teleportTo(activeNearStair.targetSpot, true);
+});
+
+cluePrompt.addEventListener('click', () => {
+  if (activeNearClue) collectClue(activeNearClue);
+});
 
 function setViewMode(mode) {
   viewMode = mode;
@@ -1137,7 +1340,7 @@ function setViewMode(mode) {
     if (isTouchDevice) joystickZone.classList.add('hidden');
   } else {
     orbitControls.enabled = false;
-    applyWalkCamera();
+    applyWalkCamera(0);
     if (isTouchDevice) joystickZone.classList.remove('hidden');
   }
 }
@@ -1149,28 +1352,28 @@ function setTimeOfDay(preset) {
   [btnDay, btnSunset, btnNight].forEach((b) => b.classList.remove('active'));
   if (preset === 'day') {
     btnDay.classList.add('active');
-    skyUniforms.topColor.value.setHex(0x458be0);
-    skyUniforms.midColor.value.setHex(0x96d0fa);
-    skyUniforms.bottomColor.value.setHex(0xf6ecdc);
+    skyUniforms.topColor.value.setHex(0x3f84dc);
+    skyUniforms.midColor.value.setHex(0x94cef8);
+    skyUniforms.bottomColor.value.setHex(0xf6ecd8);
     skyUniforms.cloudColor.value.setHex(0xffffff);
-    skyUniforms.cloudStrength.value = 0.58;
+    skyUniforms.cloudStrength.value = 0.56;
     skyUniforms.starStrength.value = 0.0;
-    scene.fog.color.setHex(0xd4e5f5);
-    scene.fog.density = 0.0028;
-    hemiLight.color.setHex(0xd6eaff);
-    hemiLight.groundColor.setHex(0x5a5045);
-    hemiLight.intensity = 0.72;
-    sunLight.color.setHex(0xfff2da);
-    sunLight.intensity = 1.9;
+    scene.fog.color.setHex(0xc9def2);
+    scene.fog.density = 0.0024;
+    hemiLight.color.setHex(0xdceeff);
+    hemiLight.groundColor.setHex(0x6c6052);
+    hemiLight.intensity = 0.80;
+    sunLight.color.setHex(0xfff1d8);
+    sunLight.intensity = 2.15;
     sunLight.position.set(-48, 38, 42);
-    renderer.toneMappingExposure = 0.90;
+    renderer.toneMappingExposure = 1.04;
     nightLightGroup.visible = false;
     emissiveMaterials.forEach(({ mat, kind, dayIntensity }) => {
-      if (kind === 'window') mat.emissiveIntensity = 0.06;
-      else if (kind === 'lamp') mat.emissiveIntensity = 0.72;
-      else mat.emissiveIntensity = Math.min(dayIntensity, 0.25);
+      if (kind === 'window') mat.emissiveIntensity = 0.08;
+      else if (kind === 'lamp') mat.emissiveIntensity = 0.85;
+      else mat.emissiveIntensity = Math.min(dayIntensity, 0.22);
     });
-    updateSkyEnvironment(0.88);
+    updateSkyEnvironment(0.92);
   } else if (preset === 'sunset') {
     btnSunset.classList.add('active');
     skyUniforms.topColor.value.setHex(0x283268);
@@ -1180,22 +1383,22 @@ function setTimeOfDay(preset) {
     skyUniforms.cloudStrength.value = 0.48;
     skyUniforms.starStrength.value = 0.15;
     scene.fog.color.setHex(0xc97e60);
-    scene.fog.density = 0.0045;
+    scene.fog.density = 0.0040;
     hemiLight.color.setHex(0xffc394);
-    hemiLight.groundColor.setHex(0x3e2c36);
-    hemiLight.intensity = 0.58;
+    hemiLight.groundColor.setHex(0x46323c);
+    hemiLight.intensity = 0.65;
     sunLight.color.setHex(0xff9448);
-    sunLight.intensity = 1.75;
+    sunLight.intensity = 1.95;
     sunLight.position.set(-64, 14, 34);
-    renderer.toneMappingExposure = 0.92;
+    renderer.toneMappingExposure = 1.06;
     nightLightGroup.visible = true;
-    nightLightGroup.children.forEach((l) => (l.intensity = 11));
+    nightLightGroup.children.forEach((l) => (l.intensity = 12));
     emissiveMaterials.forEach(({ mat, kind }) => {
       if (kind === 'window') mat.emissiveIntensity = 1.15;
       else if (kind === 'lamp') mat.emissiveIntensity = 1.65;
       else mat.emissiveIntensity = 0.85;
     });
-    updateSkyEnvironment(0.72);
+    updateSkyEnvironment(0.75);
   } else {
     btnNight.classList.add('active');
     skyUniforms.topColor.value.setHex(0x071026);
@@ -1205,14 +1408,14 @@ function setTimeOfDay(preset) {
     skyUniforms.cloudStrength.value = 0.12;
     skyUniforms.starStrength.value = 0.9;
     scene.fog.color.setHex(0x101a32);
-    scene.fog.density = 0.0054;
-    hemiLight.color.setHex(0x4e6ba8);
-    hemiLight.groundColor.setHex(0x1a1c2b);
-    hemiLight.intensity = 0.38;
+    scene.fog.density = 0.0050;
+    hemiLight.color.setHex(0x5272b2);
+    hemiLight.groundColor.setHex(0x1c1e2e);
+    hemiLight.intensity = 0.45;
     sunLight.color.setHex(0x7aa4ff);
-    sunLight.intensity = 0.42;
+    sunLight.intensity = 0.48;
     sunLight.position.set(34, 42, 28);
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.12;
     nightLightGroup.visible = true;
     nightLightGroup.children.forEach((l, i) => (l.intensity = nightPointSpecs[i][4]));
     emissiveMaterials.forEach(({ mat, kind }) => {
@@ -1220,7 +1423,7 @@ function setTimeOfDay(preset) {
       else if (kind === 'lamp') mat.emissiveIntensity = 2.4;
       else mat.emissiveIntensity = 1.35;
     });
-    updateSkyEnvironment(0.58);
+    updateSkyEnvironment(0.62);
   }
   renderer.shadowMap.needsUpdate = true;
 }
@@ -1229,43 +1432,6 @@ btnDay.onclick = () => setTimeOfDay('day');
 btnSunset.onclick = () => setTimeOfDay('sunset');
 btnNight.onclick = () => setTimeOfDay('night');
 
-// Landmark Teleportation
-const dockBtns = Array.from(document.querySelectorAll('.dock-btn'));
-function teleportTo(key, showCard = true) {
-  const lm = LANDMARKS[key];
-  if (!lm) return;
-  dockBtns.forEach((b) => b.classList.toggle('active', b.dataset.spot === key));
-  if (viewMode === 'walk') {
-    const startPos = playerPos.clone();
-    const endPos = lm.walkPos.clone();
-    const dir = new THREE.Vector3().subVectors(lm.lookAt, endPos).normalize();
-    const endYaw = Math.atan2(-dir.x, -dir.z);
-    const endPitch = Math.asin(THREE.MathUtils.clamp(dir.y, -0.85, 0.85));
-    if (new URLSearchParams(window.location.search).get('instant') === '1') {
-      playerPos.copy(endPos);
-      yaw = endYaw;
-      pitch = endPitch;
-      flyAnim = null;
-      applyWalkCamera();
-    } else {
-      flyAnim = { t: 0, duration: 0.65, startPos, endPos, startYaw: yaw, endYaw, startPitch: pitch, endPitch };
-    }
-  } else {
-    camera.position.copy(lm.orbitPos);
-    orbitControls.target.copy(lm.orbitTarget);
-    orbitControls.update();
-  }
-  if (showCard) {
-    showInfo(lm.tag, lm.name, lm.desc);
-  }
-}
-
-dockBtns.forEach((btn) => {
-  btn.addEventListener('click', () => teleportTo(btn.dataset.spot, true));
-});
-
-// Clue Discovery Collection
-let activeNearClue = null;
 function collectClue(clue) {
   const already = discoveredClues.has(clue.id);
   discoveredClues.add(clue.id);
@@ -1276,15 +1442,11 @@ function collectClue(clue) {
     entry.mat.emissive.setHex(0x16a34a);
   }
   if (discoveredClues.size === CLUES.length && !already) {
-    showInfo('🎉 米花町名偵探達成！', `已收集全部 ${CLUES.length} 枚彩蛋 — ${clue.title}`, `${clue.desc} 恭喜您走遍整座米花町並找出所有隱藏細節！`);
+    showToast('🎉 徽章全集！', `集滿 ${CLUES.length} 枚彩蛋`, clue.desc, 6500);
   } else {
-    showInfo(already ? '已收集彩蛋' : '✨ 發現偵探彩蛋！', clue.title, clue.desc);
+    showToast(already ? '已收集' : '✨ 發現彩蛋', clue.title, clue.desc, 5500);
   }
 }
-
-cluePrompt.addEventListener('click', () => {
-  if (activeNearClue) collectClue(activeNearClue);
-});
 
 // Help Modal
 const helpModal = document.getElementById('helpModal');
@@ -1315,35 +1477,62 @@ btnInstall.addEventListener('click', async () => {
 });
 
 // ============================================================================
-// MINI-MAP RENDERER
+// CLEAN CLICKABLE MINI-MAP (6 Distinct Building Pins, Zero Overlap!)
 // ============================================================================
 const miniCanvas = document.getElementById('minimap');
 const mctx = miniCanvas.getContext('2d');
+const mapX = (bx) => ((bx + 50) / 104) * miniCanvas.width;
+const mapY = (by) => ((32 - by) / 50) * miniCanvas.height;
+
+miniCanvas.addEventListener('click', (e) => {
+  const rect = miniCanvas.getBoundingClientRect();
+  const cx = ((e.clientX - rect.left) / rect.width) * miniCanvas.width;
+  const cy = ((e.clientY - rect.top) / rect.height) * miniCanvas.height;
+  let bestKey = null;
+  let bestDist = 26;
+  for (const [bKey, b] of Object.entries(BUILDINGS)) {
+    const d = Math.hypot(cx - mapX(b.mapXY[0]), cy - mapY(b.mapXY[1]));
+    if (d < bestDist) {
+      bestDist = d;
+      bestKey = bKey;
+    }
+  }
+  if (bestKey) teleportTo(BUILDINGS[bestKey].defaultSpot, true);
+});
 
 function drawMinimap() {
   const W = miniCanvas.width;
   const H = miniCanvas.height;
   mctx.clearRect(0, 0, W, H);
 
-  const mapX = (bx) => ((bx + 50) / 104) * W;
-  const mapY = (by) => ((32 - by) / 50) * H;
-
-  // Roads
-  mctx.fillStyle = '#334155';
+  // Streets
+  mctx.fillStyle = '#2b394f';
   mctx.fillRect(0, mapY(1.5), W, mapY(-5.5) - mapY(1.5));
   mctx.fillRect(mapX(7.2), mapY(32), mapX(12.2) - mapX(7.2), mapY(1.5) - mapY(32));
 
-  // Landmark dots
-  Object.values(LANDMARKS).forEach((lm) => {
-    const x = mapX(lm.mapXY[0]);
-    const y = mapY(lm.mapXY[1]);
-    mctx.fillStyle = lm.color;
-    mctx.beginPath();
-    mctx.arc(x, y, 4.2, 0, Math.PI * 2);
-    mctx.fill();
-  });
+  // Center lane line
+  mctx.strokeStyle = 'rgba(240, 202, 114, 0.35)';
+  mctx.setLineDash([4, 4]);
+  mctx.beginPath();
+  mctx.moveTo(0, mapY(-2.0));
+  mctx.lineTo(W, mapY(-2.0));
+  mctx.stroke();
+  mctx.setLineDash([]);
 
-  // Player position & direction arrow
+  // 6 Crisp Building Markers
+  for (const b of Object.values(BUILDINGS)) {
+    const x = mapX(b.mapXY[0]);
+    const y = mapY(b.mapXY[1]);
+    mctx.fillStyle = b.color;
+    mctx.beginPath();
+    mctx.arc(x, y, 4.6, 0, Math.PI * 2);
+    mctx.fill();
+    mctx.strokeStyle = 'rgba(10, 16, 28, 0.85)';
+    mctx.lineWidth = 1.4;
+    mctx.stroke();
+  }
+
+  // Player arrow
   const px = viewMode === 'walk' ? playerPos.x : orbitControls.target.x;
   const py = -(viewMode === 'walk' ? playerPos.z : orbitControls.target.z);
   const mx = THREE.MathUtils.clamp(mapX(px), 6, W - 6);
@@ -1353,9 +1542,9 @@ function drawMinimap() {
   mctx.translate(mx, my);
   if (viewMode === 'walk') {
     mctx.rotate(-yaw);
-    mctx.fillStyle = '#f8fafc';
+    mctx.fillStyle = '#ffffff';
     mctx.beginPath();
-    mctx.moveTo(0, -6);
+    mctx.moveTo(0, -6.5);
     mctx.lineTo(4.5, 5);
     mctx.lineTo(-4.5, 5);
     mctx.closePath();
@@ -1370,60 +1559,80 @@ function drawMinimap() {
 }
 
 // ============================================================================
+// LIVE LOCATION & FLOOR DETECTION
+// ============================================================================
+function detectLocation(bx, by, fy) {
+  if (bx >= 13.5 && bx <= 21.7 && by >= 4.2 && by <= 13.9) {
+    if (fy >= 5.8) return { building: 'mouri', spot: 'mouri3f', label: '毛利大樓 3F・毛利家私宅' };
+    if (fy >= 2.5) return { building: 'mouri', spot: 'mouri2f', label: '毛利大樓 2F・偵探事務所' };
+    return { building: 'mouri', spot: 'mouri1f', label: '毛利大樓 1F・波洛咖啡廳' };
+  }
+  if (bx >= -4.8 && bx <= 1.6 && by >= 10.1 && by <= 17.8) {
+    if (fy < -0.7) return { building: 'agasa', spot: 'agasab1', label: '阿笠宅 B1・地下實驗室' };
+    if (fy >= 2.2) return { building: 'agasa', spot: 'agasa2f', label: '阿笠宅 2F・小哀＆博士房' };
+    return { building: 'agasa', spot: 'agasa1f', label: '阿笠宅 1F・圓形廚房客廳' };
+  }
+  if (bx >= -21.8 && bx <= -9.2 && by >= 9.0 && by <= 19.0) {
+    if (fy >= 2.75) return { building: 'kudo', spot: 'kudo2f', label: '工藤宅 2F・新一房＆夾層' };
+    return { building: 'kudo', spot: 'kudolib', label: '工藤宅 1F・福爾摩斯書庫' };
+  }
+  if (bx >= -43.8 && bx <= -26.2 && by >= 13.8 && by <= 21.4) {
+    if (fy >= 5.7) return { building: 'teitan', spot: 'teitan3f', label: '帝丹小學 3F・音樂＆理科室' };
+    if (fy >= 2.4) return { building: 'teitan', spot: 'teitan2f', label: '帝丹小學 2F・圖書室＆教室' };
+    return { building: 'teitan', spot: 'teitan1b', label: '帝丹小學 1F・1年B組＆保健室' };
+  }
+  return { building: null, spot: null, label: '米花大通・街景' };
+}
+
+let lastLocLabel = '';
+let lastDetectedSpot = null;
+
+// ============================================================================
 // MAIN ANIMATION LOOP
 // ============================================================================
 const clock = new THREE.Clock();
-
-const floorBadge = document.getElementById('floorBadge');
-function getFloorLabel(bx, by, fy) {
-  if (bx >= 13.5 && bx <= 21.7 && by >= 4.2 && by <= 13.9) {
-    if (fy >= 5.8) return '📍 毛利大樓 3F・毛利家';
-    if (fy >= 2.5) return '📍 毛利大樓 2F・偵探事務所';
-    return '📍 毛利大樓 1F・波洛咖啡廳';
-  }
-  if (bx >= -4.8 && bx <= 1.6 && by >= 10.1 && by <= 17.8) {
-    if (fy < -0.7) return '📍 阿笠宅 B1・地下實驗室';
-    if (fy >= 2.2) return '📍 阿笠宅 2F・小哀＆博士房';
-    return '📍 阿笠宅 1F・客廳＆圓形廚房';
-  }
-  if (bx >= -21.8 && bx <= -9.2 && by >= 9.0 && by <= 19.0) {
-    if (fy >= 2.75) return '📍 工藤宅 2F・新一房＆書庫夾層';
-    return '📍 工藤宅 1F・玄關＆福爾摩斯書庫';
-  }
-  if (bx >= -43.8 && bx <= -26.2 && by >= 13.8 && by <= 21.4) {
-    if (fy >= 5.7) return '📍 帝丹小學 3F・音樂＆理科室';
-    if (fy >= 2.4) return '📍 帝丹小學 2F・圖書室＆教室';
-    return '📍 帝丹小學 1F・1年B組＆保健室';
-  }
-  return '📍 米花大通';
-}
-let lastFloorLabel = '';
 
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.elapsedTime;
 
-  // Animate floating clue diamonds
-  let nearestClue = null;
-  let nearestDist = 5.2;
   const refPos = viewMode === 'walk' ? playerPos : orbitControls.target;
   const refFeetY = viewMode === 'walk' ? playerPos.y - 1.68 : orbitControls.target.y;
+  const refBy = -refPos.z;
+
   updateInteriorLightZone(refPos.x, refFeetY);
-  if (floorBadge) {
-    const flText = getFloorLabel(refPos.x, -refPos.z, refFeetY);
-    if (flText !== lastFloorLabel) {
-      lastFloorLabel = flText;
-      floorBadge.textContent = flText;
-    }
+
+  // Sync live location pill & auto-update elevator panel when walking across floors/buildings
+  const loc = detectLocation(refPos.x, refBy, refFeetY);
+  if (loc.label !== lastLocLabel) {
+    lastLocLabel = loc.label;
+    floorBadge.textContent = loc.label;
+  }
+  if (loc.building && loc.spot !== lastDetectedSpot) {
+    lastDetectedSpot = loc.spot;
+    setActiveBuildingDock(loc.building);
+    renderFloorPanel(loc.building, loc.spot);
+  } else if (!loc.building && lastDetectedSpot !== null) {
+    lastDetectedSpot = null;
   }
 
+  // Smooth Dynamic FOV (wider 66° indoors, cinematic 54° outdoors)
+  const targetFov = viewMode === 'walk' && isInsideBuilding(refPos.x, refBy) ? indoorFov() : outdoorFov();
+  if (Math.abs(camera.fov - targetFov) > 0.05) {
+    camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 1 - Math.exp(-7 * dt));
+    camera.updateProjectionMatrix();
+  }
+
+  // Animate & check nearby clues
+  let nearestClue = null;
+  let nearestClueDist = 4.6;
   for (const item of clueMeshes) {
     item.gem.rotation.y = elapsed * 1.8;
-    item.gem.position.y = Math.sin(elapsed * 2.6 + item.clue.pos.x) * 0.14;
+    item.gem.position.y = Math.sin(elapsed * 2.6 + item.clue.pos.x) * 0.13;
     const d = refPos.distanceTo(item.clue.pos);
-    if (d < nearestDist) {
-      nearestDist = d;
+    if (d < nearestClueDist) {
+      nearestClueDist = d;
       nearestClue = item.clue;
     }
   }
@@ -1435,57 +1644,95 @@ function animate() {
     cluePrompt.classList.add('hidden');
   }
 
-  // Smooth teleport animation
+  // Check nearby stair assist portals
+  let nearestStair = null;
+  if (viewMode === 'walk' && !flyAnim) {
+    let bestD = Infinity;
+    for (const s of STAIR_LINKS) {
+      if (refFeetY < s.minFy || refFeetY > s.maxFy) continue;
+      const d = Math.hypot(playerPos.x - s.pos.x, playerPos.z - s.pos.z);
+      if (d < s.radius && d < bestD) {
+        bestD = d;
+        nearestStair = s;
+      }
+    }
+  }
+  activeNearStair = nearestStair;
+  if (nearestStair && !nearestClue) {
+    stairPromptText.textContent = `🪜 ${nearestStair.label}`;
+    stairPrompt.classList.remove('hidden');
+  } else {
+    stairPrompt.classList.add('hidden');
+  }
+
+  // Camera & Smooth Walk Controller
   if (flyAnim) {
     flyAnim.t += dt / flyAnim.duration;
     const ease = 1 - Math.pow(1 - Math.min(1, flyAnim.t), 3);
     playerPos.lerpVectors(flyAnim.startPos, flyAnim.endPos, ease);
-    // Shortest angular interpolation for yaw
     let dyaw = flyAnim.endYaw - flyAnim.startYaw;
     while (dyaw > Math.PI) dyaw -= Math.PI * 2;
     while (dyaw < -Math.PI) dyaw += Math.PI * 2;
     yaw = flyAnim.startYaw + dyaw * ease;
     pitch = THREE.MathUtils.lerp(flyAnim.startPitch, flyAnim.endPitch, ease);
-    applyWalkCamera();
+    targetYaw = yaw;
+    targetPitch = pitch;
+    applyWalkCamera(0);
     if (flyAnim.t >= 1) flyAnim = null;
   } else if (viewMode === 'walk') {
-    // WASD + Arrow keys + Virtual Joystick movement
+    // Keyboard Q/E smooth turn
+    if (keys.has('KeyQ')) targetYaw += 1.95 * dt;
+    if (keys.has('KeyE')) targetYaw -= 1.95 * dt;
+
+    // Smooth look interpolation
+    const lookLerp = 1 - Math.exp(-22 * dt);
+    yaw = THREE.MathUtils.lerp(yaw, targetYaw, lookLerp);
+    pitch = THREE.MathUtils.lerp(pitch, targetPitch, lookLerp);
+
+    // Input direction
     let moveF = 0;
     let moveR = 0;
     if (keys.has('KeyW') || keys.has('ArrowUp')) moveF += 1;
     if (keys.has('KeyS') || keys.has('ArrowDown')) moveF -= 1;
     if (keys.has('KeyD') || keys.has('ArrowRight')) moveR += 1;
     if (keys.has('KeyA') || keys.has('ArrowLeft')) moveR -= 1;
-
     moveF -= joyVec.y;
     moveR += joyVec.x;
 
     const len = Math.hypot(moveF, moveR);
+    let targetVX = 0;
+    let targetVZ = 0;
     if (len > 0.05) {
       const norm = len > 1 ? 1 / len : 1;
-      const speed = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 9.5 : 5.2;
-      const f = moveF * norm * speed * dt;
-      const r = moveR * norm * speed * dt;
-
+      const indoorFactor = isInsideBuilding(playerPos.x, -playerPos.z) ? 0.78 : 1.0;
+      const baseSpeed = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 9.2 : 4.8) * indoorFactor;
+      const f = moveF * norm * baseSpeed;
+      const r = moveR * norm * baseSpeed;
       const sinY = Math.sin(yaw);
       const cosY = Math.cos(yaw);
-      const dx = -sinY * f + cosY * r;
-      const dz = -cosY * f - sinY * r;
+      targetVX = -sinY * f + cosY * r;
+      targetVZ = -cosY * f - sinY * r;
+    }
 
+    const damping = len > 0.05 ? 1 - Math.exp(-14 * dt) : 1 - Math.exp(-16 * dt);
+    velX = THREE.MathUtils.lerp(velX, targetVX, damping);
+    velZ = THREE.MathUtils.lerp(velZ, targetVZ, damping);
+
+    const speedNow = Math.hypot(velX, velZ);
+    if (speedNow > 0.02) {
       const feetY = playerPos.y - 1.68;
-      if (!collides(playerPos.x + dx, playerPos.z, feetY)) playerPos.x += dx;
-      if (!collides(playerPos.x, playerPos.z + dz, feetY)) playerPos.z += dz;
+      trySlideMove(velX * dt, velZ * dt, feetY);
+      walkBobPhase += dt * Math.min(11, 5.5 + speedNow * 1.1);
     }
 
     // Jump & smooth multi-floor stair climbing / descent
     const curFeetY = playerPos.y - 1.68;
     const targetFloorY = getGroundHeight(playerPos.x, playerPos.z, curFeetY) + 1.68;
     if (keys.has('Space') && onGround) {
-      velY = 5.4;
+      velY = 5.2;
       onGround = false;
     }
     if (onGround && Math.abs(targetFloorY - playerPos.y) <= 0.65) {
-      // Smooth step climbing & walking down stairs without bouncing
       playerPos.y = THREE.MathUtils.lerp(playerPos.y, targetFloorY, Math.min(1, dt * 18));
       velY = 0;
     } else {
@@ -1498,7 +1745,10 @@ function animate() {
       }
     }
 
-    applyWalkCamera();
+    const bobOffset = onGround && speedNow > 0.35 && !isInstantMode()
+      ? Math.sin(walkBobPhase) * Math.min(0.024, speedNow * 0.004)
+      : 0;
+    applyWalkCamera(bobOffset);
   } else {
     orbitControls.update();
   }
