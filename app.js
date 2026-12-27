@@ -28,7 +28,8 @@ const BUILDINGS = {
     color: '#a78bfa',
     floors: [
       { spot: 'kudo2f', code: '2F', label: '新一房＆夾層' },
-      { spot: 'kudolib', code: '1F', label: '玄關＆雙層書庫' },
+      { spot: 'kudolib', code: '1F西', label: '玄關＆雙層書庫' },
+      { spot: 'kudoliving', code: '1F東', label: '客廳＆沖矢廚房' },
       { spot: 'kudo', code: '室外', label: '洋館門前' },
     ],
   },
@@ -125,13 +126,23 @@ const LANDMARKS = {
   },
   kudolib: {
     building: 'kudo',
-    name: '工藤宅 1F・玄關與雙層福爾摩斯書庫',
-    tag: '工藤宅 1F',
+    name: '工藤宅 1F西・玄關與雙層福爾摩斯書庫',
+    tag: '工藤宅 1F西',
     desc: '深胡桃木護牆板、波斯地毯、壁爐與 221B 福爾摩斯掛畫；沿紅絨大階梯可直上 2F。',
     walkPos: b2t(-15.8, 13.5, 2.53),
     lookAt: b2t(-19.8, 14.0, 2.65),
     orbitPos: b2t(-12.0, 3.0, 5.2),
     orbitTarget: b2t(-18.5, 14.0, 2.8),
+  },
+  kudoliving: {
+    building: 'kudo',
+    name: '工藤宅 1F東・歐式客廳 & 沖矢昴廚房餐廳',
+    tag: '工藤宅 1F東',
+    desc: '東翼歐式米白沙發與波斯地毯會客室，後方相連工藤家方格地磚廚房、餐桌與沖矢昴燉煮中的紅鍋咖哩。',
+    walkPos: b2t(-13.35, 11.85, 2.53),
+    lookAt: b2t(-11.20, 16.20, 1.85),
+    orbitPos: b2t(-7.5, 3.0, 5.2),
+    orbitTarget: b2t(-11.5, 15.0, 2.4),
   },
   kudo2f: {
     building: 'kudo',
@@ -157,7 +168,7 @@ const LANDMARKS = {
     building: 'agasa',
     name: '阿笠宅 1F・客廳 & 圓形中島廚房',
     tag: '阿笠宅 1F',
-    desc: '原著標誌性的圓形木作中島廚房（紅鍋咖哩）、墨綠布藝沙發客廳，可上下連通 B1 與 2F。',
+    desc: '原著標誌性的圓形木作中島廚房（吊掛銅鍋架與紅鍋咖哩）、墨綠布藝沙發客廳，可上下連通 B1 與 2F。',
     walkPos: b2t(-1.60, 11.15, 2.30),
     lookAt: b2t(-1.85, 14.6, 1.50),
     orbitPos: b2t(2.5, 3.5, 4.8),
@@ -167,8 +178,8 @@ const LANDMARKS = {
     building: 'agasa',
     name: '阿笠宅 B1・地下秘密發明實驗室',
     tag: '阿笠宅 B1',
-    desc: '深灰工業地磚與金屬管線，陳列蝴蝶結變聲器、增強腳力球鞋與灰原哀 APTX-4869 研究台。',
-    walkPos: b2t(-0.45, 12.95, -0.74),
+    desc: '深灰工業地磚與金屬管線，包含秘密道具藍圖、變聲器、增強腳力球鞋、灰原哀研究電腦台、休息沙發與地下浴室門。',
+    walkPos: b2t(-0.45, 13.15, -0.74),
     lookAt: b2t(-2.45, 15.65, -1.10),
     orbitPos: b2t(2.5, 4.5, 1.5),
     orbitTarget: b2t(-1.8, 15.0, -1.2),
@@ -177,8 +188,8 @@ const LANDMARKS = {
     building: 'agasa',
     name: '阿笠宅 2F・灰原哀 & 博士臥室',
     tag: '阿笠宅 2F',
-    desc: '溫潤橡木地板與百褶窗簾，西側為灰原哀的赤陶珊瑚色臥室，東側為阿笠博士的藍被房。',
-    walkPos: b2t(-0.55, 15.40, 5.41),
+    desc: '溫潤橡木地板與獨立門廳隔間，西側為灰原哀的赤陶珊瑚色臥室，東側為阿笠博士的藍被臥室與地球儀。',
+    walkPos: b2t(-0.35, 15.40, 5.41),
     lookAt: b2t(-0.35, 11.80, 4.65),
     orbitPos: b2t(2.5, 3.5, 7.2),
     orbitTarget: b2t(-1.5, 14.0, 4.8),
@@ -207,9 +218,9 @@ const LANDMARKS = {
     building: 'mouri',
     name: '毛利大樓 2F・毛利偵探事務所',
     tag: '毛利大樓 2F',
-    desc: '昭和灰綠方塊地毯、經典芥黃皮面接待沙發、小五郎背窗鋼桌、洋子海報與藍染門簾茶水間。',
-    walkPos: b2t(18.58, 9.10, 5.56),
-    lookAt: b2t(16.10, 6.65, 4.82),
+    desc: '依原著重製：背對大窗的小五郎鋼桌視野開闊無遮擋、左右對坐芥黃接待沙發＋茶几、斜向 CRT 電視、洋子海報與藍染門簾茶水間。',
+    walkPos: b2t(18.18, 10.35, 5.56),
+    lookAt: b2t(16.45, 6.25, 4.82),
     orbitPos: b2t(12.2, -4.5, 6.2),
     orbitTarget: b2t(17.2, 7.8, 5.0),
   },
@@ -217,9 +228,9 @@ const LANDMARKS = {
     building: 'mouri',
     name: '毛利大樓 3F・毛利家私宅',
     tag: '毛利大樓 3F',
-    desc: '道地綠滾邊榻榻米和室與格紋暖桌、赤陶門簾磁磚廚房、小蘭臥室與小五郎／柯南和室房。',
-    walkPos: b2t(18.75, 12.25, 8.92),
-    lookAt: b2t(16.45, 9.15, 8.05),
+    desc: '依原著 2DK 重製：玄關鞋櫃與衛浴門、橡木地板餐桌起居室、門簾半開放廚房、小五郎＆柯南榻榻米和室與小蘭轉角窗西式臥室！',
+    walkPos: b2t(18.65, 12.15, 8.92),
+    lookAt: b2t(16.55, 9.25, 8.10),
     orbitPos: b2t(12.2, -4.5, 9.5),
     orbitTarget: b2t(17.2, 8.5, 8.4),
   },
@@ -657,7 +668,7 @@ const loadingText = document.getElementById('loadingText');
 
 const loader = new GLTFLoader();
 loader.load(
-  './models/beika_town.glb?v=9',
+  './models/beika_town.glb?v=11',
   (gltf) => {
     const root = gltf.scene;
     root.traverse((child) => {
@@ -923,18 +934,18 @@ function collides(nx, nz, currentFeetY = 0.16) {
       if (nx > 19.48 && nx < 19.86 && by < 12.22) return true;
       if (by > 8.26 && by < 8.58 && !(nx > 14.82 && nx < 16.08) && !(nx > 17.58 && nx < 18.72) && nx < 19.65) return true;
       if (nx > 16.64 && nx < 16.92 && by < 8.42) return true;
-      if (nx > 15.56 && nx < 15.86 && by > 8.55 && !(by > 9.85 && by < 12.25)) return true;
-      if (nx > 16.82 && nx < 18.28 && by > 9.56 && by < 10.74) return true;
+      if (nx > 15.56 && nx < 15.86 && by > 8.55 && !(by > 9.75 && by < 12.05)) return true;
+      if (nx > 16.82 && nx < 18.28 && by > 9.65 && by < 10.70) return true; // 3F Dining table
       return false;
     } else if (currentFeetY >= 2.55) {
       if (by < 4.88 && nx < 19.72) return true;
       if (nx > 19.48 && nx < 19.86 && !(by > 8.22 && by < 9.62)) return true;
       if (nx < 16.30 && by > 10.50 && by < 10.80) return true;
       if (nx > 16.10 && nx < 16.40 && by > 10.65 && !(by > 11.35 && by < 12.65)) return true;
-      if (nx > 15.78 && nx < 17.72 && by > 5.15 && by < 6.15) return true;
-      if (nx > 15.48 && nx < 17.62 && by > 6.66 && by < 7.44) return true;
-      if (nx > 15.48 && nx < 17.62 && by > 8.66 && by < 9.44) return true;
-      if (nx > 15.84 && nx < 17.26 && by > 7.72 && by < 8.38) return true;
+      if (nx > 15.78 && nx < 17.72 && by > 5.05 && by < 6.00) return true; // Kogoro's desk
+      if (nx > 14.64 && nx < 15.46 && by > 7.46 && by < 9.64) return true; // West yellow sofa
+      if (nx > 17.54 && nx < 18.36 && by > 7.46 && by < 9.64) return true; // East yellow sofa
+      if (nx > 16.10 && nx < 16.90 && by > 7.82 && by < 9.28) return true; // Center coffee table
       return false;
     } else {
       if (nx > 19.42 && nx < 19.84 && by > 4.35) return true;
@@ -963,7 +974,9 @@ function collides(nx, nz, currentFeetY = 0.16) {
       if (nx >= -16.70 && by < 11.12 && (nx < -15.72 || nx > -13.88)) return true;
       if (nx > -19.76 && nx < -18.34 && by > 13.14 && by < 14.86) return true;
       if (nx < -20.46 && by > 13.08 && by < 14.92) return true;
-      if (nx > -12.30 && nx < -10.40 && by > 12.90 && by < 15.60) return true;
+      if (nx > -12.15 && nx < -10.35 && by > 12.25 && by < 14.45) return true; // East parlor sofa/table
+      if (nx > -12.05 && nx < -10.65 && by > 15.95 && by < 16.95) return true; // Kudo dining table
+      if (nx > -13.15 && nx < -9.85 && by > 17.65) return true; // Kudo kitchen counter
       return false;
     }
   }
@@ -980,7 +993,9 @@ function collides(nx, nz, currentFeetY = 0.16) {
     } else if (currentFeetY >= 2.2) {
       if (by < 10.64) return true;
       if (by > 16.16 && by < 16.42 && nx > -2.35 && nx < 0.78) return true;
-      if (nx > -1.70 && nx < -1.40 && by < 14.22) return true;
+      if (nx > -1.70 && nx < -1.40 && by < 14.85) return true;
+      // 2F bedroom hall wall at Y=14.80 (open doorways: West [-3.15, -2.02], East [-1.05, +0.30])
+      if (by > 14.66 && by < 14.94 && !(nx > -3.15 && nx < -2.02) && !(nx > -1.05 && nx < 0.30)) return true;
       return false;
     } else {
       if (by < 10.64 && (nx < -2.20 || nx > -1.00)) return true;
