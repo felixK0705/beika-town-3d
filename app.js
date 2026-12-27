@@ -985,10 +985,10 @@ function collides(nx, nz, currentFeetY = 0.16) {
     } else {
       if (by < 10.64 && (nx < -2.20 || nx > -1.00)) return true;
       if (nx > 0.00 && nx < 0.28 && by > 11.35 && by < 14.55) return true;
-      if (Math.hypot(nx - (-0.72), by - 12.85) < 0.96) return true; // Circular island
-      if (nx < -3.50 && by > 13.55 && by < 15.80) return true; // Green sofa
-      if (nx > -3.14 && nx < -2.36 && by > 14.05 && by < 15.26) return true; // Coffee table
-      if (nx > 0.62 && nx < 1.28 && by > 14.88 && by < 15.52) return true; // Relocated fridge
+      if (Math.hypot(nx - (-0.72), by - 12.85) < 0.84) return true; // Circular island
+      if (nx < -3.55 && by > 13.55 && by < 15.80) return true; // Green sofa
+      if (nx > -3.10 && nx < -2.42 && by > 14.12 && by < 15.20) return true; // Coffee table
+      if (nx > 0.65 && nx < 1.28 && by > 14.90 && by < 15.50) return true; // Relocated fridge
       return false;
     }
   }
@@ -1088,54 +1088,74 @@ document.addEventListener('pointerlockchange', () => {
   btnPointerLock.textContent = locked ? '🔓 ESC 解除' : '🎯 鎖定視角';
 });
 
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+let lookPointerId = null;
+let wheelWalkImpulse = 0;
+
 canvas.addEventListener('pointerdown', (e) => {
   if (viewMode !== 'walk') return;
   if (document.pointerLockElement === canvas) return;
+  if (e.pointerId === joyPointerId) return;
+  lookPointerId = e.pointerId;
   isDragging = true;
   lastPtrX = e.clientX;
   lastPtrY = e.clientY;
+  downPos = { x: e.clientX, y: e.clientY };
+  canvas.setPointerCapture?.(e.pointerId);
 });
 
 window.addEventListener('pointermove', (e) => {
   if (viewMode !== 'walk') return;
   if (document.pointerLockElement === canvas) {
-    targetYaw -= e.movementX * 0.0021;
-    targetPitch = THREE.MathUtils.clamp(targetPitch - e.movementY * 0.0021, -1.18, 1.18);
+    yaw -= e.movementX * 0.0022;
+    pitch = THREE.MathUtils.clamp(pitch - e.movementY * 0.0022, -1.2, 1.2);
+    targetYaw = yaw;
+    targetPitch = pitch;
     return;
   }
-  if (!isDragging) return;
+  if (!isDragging || e.pointerId !== lookPointerId) return;
   const dx = e.clientX - lastPtrX;
   const dy = e.clientY - lastPtrY;
   lastPtrX = e.clientX;
   lastPtrY = e.clientY;
-  // Smooth natural Street-View grab-pan feel
-  targetYaw += dx * 0.0042;
-  targetPitch = THREE.MathUtils.clamp(targetPitch + dy * 0.0036, -1.18, 1.18);
+  // Standard intuitive 3D look: drag right = look right, drag up = look up (instant, zero lag)
+  yaw -= dx * 0.0052;
+  pitch = THREE.MathUtils.clamp(pitch - dy * 0.0044, -1.2, 1.2);
+  targetYaw = yaw;
+  targetPitch = pitch;
 });
 
-window.addEventListener('pointerup', () => {
+function endLookDrag(e) {
+  if (e.pointerId !== lookPointerId) return;
   isDragging = false;
-});
+  lookPointerId = null;
+  if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) <= 8) {
+    pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(pointerNDC, camera);
+    const hits = raycaster.intersectObjects(clueMeshes.map((c) => c.gem), false);
+    if (hits.length > 0) {
+      const id = hits[0].object.userData.clueId;
+      const found = CLUES.find((c) => c.id === id);
+      if (found) collectClue(found);
+    }
+  }
+}
 
-// Click directly on a 3D Clue Diamond
+window.addEventListener('pointerup', endLookDrag);
+window.addEventListener('pointercancel', endLookDrag);
+
+// Mouse wheel steps forward/backward smoothly in Walk mode for effortless one-handed browsing
+canvas.addEventListener('wheel', (e) => {
+  if (viewMode !== 'walk') return;
+  e.preventDefault();
+  wheelWalkImpulse = THREE.MathUtils.clamp(wheelWalkImpulse - Math.sign(e.deltaY) * 0.85, -2.5, 2.5);
+}, { passive: false });
+
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2();
 let downPos = { x: 0, y: 0 };
-canvas.addEventListener('pointerdown', (e) => {
-  downPos = { x: e.clientX, y: e.clientY };
-});
-canvas.addEventListener('pointerup', (e) => {
-  if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 8) return;
-  pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
-  pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
-  raycaster.setFromCamera(pointerNDC, camera);
-  const hits = raycaster.intersectObjects(clueMeshes.map((c) => c.gem), false);
-  if (hits.length > 0) {
-    const id = hits[0].object.userData.clueId;
-    const found = CLUES.find((c) => c.id === id);
-    if (found) collectClue(found);
-  }
-});
 
 // Mobile Virtual Joystick
 const joystickZone = document.getElementById('joystickZone');
@@ -1680,32 +1700,40 @@ function animate() {
     applyWalkCamera(0);
     if (flyAnim.t >= 1) flyAnim = null;
   } else if (viewMode === 'walk') {
-    // Keyboard Q/E smooth turn
-    if (keys.has('KeyQ')) targetYaw += 1.95 * dt;
-    if (keys.has('KeyE')) targetYaw -= 1.95 * dt;
+    // Keyboard Q/E and ArrowLeft/ArrowRight smooth turn (so one-handed arrow-key exploration works effortlessly!)
+    if (keys.has('KeyQ') || keys.has('ArrowLeft')) {
+      yaw += 2.1 * dt;
+      targetYaw = yaw;
+    }
+    if (keys.has('KeyE') || keys.has('ArrowRight')) {
+      yaw -= 2.1 * dt;
+      targetYaw = yaw;
+    }
 
-    // Smooth look interpolation
-    const lookLerp = 1 - Math.exp(-22 * dt);
-    yaw = THREE.MathUtils.lerp(yaw, targetYaw, lookLerp);
-    pitch = THREE.MathUtils.lerp(pitch, targetPitch, lookLerp);
-
-    // Input direction
+    // Input direction (WASD moves/strafes, Up/Down moves forward/back, Wheel glides forward/back)
     let moveF = 0;
     let moveR = 0;
     if (keys.has('KeyW') || keys.has('ArrowUp')) moveF += 1;
     if (keys.has('KeyS') || keys.has('ArrowDown')) moveF -= 1;
-    if (keys.has('KeyD') || keys.has('ArrowRight')) moveR += 1;
-    if (keys.has('KeyA') || keys.has('ArrowLeft')) moveR -= 1;
+    if (keys.has('KeyD')) moveR += 1;
+    if (keys.has('KeyA')) moveR -= 1;
     moveF -= joyVec.y;
     moveR += joyVec.x;
+
+    if (Math.abs(wheelWalkImpulse) > 0.02) {
+      moveF += wheelWalkImpulse;
+      wheelWalkImpulse *= Math.exp(-10 * dt);
+    } else {
+      wheelWalkImpulse = 0;
+    }
 
     const len = Math.hypot(moveF, moveR);
     let targetVX = 0;
     let targetVZ = 0;
     if (len > 0.05) {
       const norm = len > 1 ? 1 / len : 1;
-      const indoorFactor = isInsideBuilding(playerPos.x, -playerPos.z) ? 0.78 : 1.0;
-      const baseSpeed = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 9.2 : 4.8) * indoorFactor;
+      const indoorFactor = isInsideBuilding(playerPos.x, -playerPos.z) ? 0.84 : 1.0;
+      const baseSpeed = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 9.5 : 5.2) * indoorFactor;
       const f = moveF * norm * baseSpeed;
       const r = moveR * norm * baseSpeed;
       const sinY = Math.sin(yaw);
@@ -1714,7 +1742,8 @@ function animate() {
       targetVZ = -cosY * f - sinY * r;
     }
 
-    const damping = len > 0.05 ? 1 - Math.exp(-14 * dt) : 1 - Math.exp(-16 * dt);
+    // Crisp responsive acceleration & immediate stop (zero icy sliding!)
+    const damping = len > 0.05 ? 1 - Math.exp(-26 * dt) : 1 - Math.exp(-32 * dt);
     velX = THREE.MathUtils.lerp(velX, targetVX, damping);
     velZ = THREE.MathUtils.lerp(velZ, targetVZ, damping);
 
