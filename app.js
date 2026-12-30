@@ -668,7 +668,7 @@ const loadingText = document.getElementById('loadingText');
 
 const loader = new GLTFLoader();
 loader.load(
-  './models/beika_town.glb?v=11',
+  './models/beika_town.glb?v=13',
   (gltf) => {
     const root = gltf.scene;
     root.traverse((child) => {
