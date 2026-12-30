@@ -1,0 +1,13 @@
+{
+  "name": "beika-town-3d",
+  "version": "1.11.0",
+  "private": true,
+  "type": "module",
+  "description": "Detective Conan Beika Town 3D interactive web explorer",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

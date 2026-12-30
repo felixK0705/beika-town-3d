@@ -3,16 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>米花町 3D 自由探索 — 名偵探柯南</title>
-  <meta name="description" content="在 3D 米花町小鎮自由散步探索帝丹小學、工藤新一的家、阿笠博士的家、毛利偵探事務所與米花百貨，全棟多樓層室內精細還原。" />
-  <meta name="theme-color" content="#141e33" />
+  <title>米花町 3D — 名偵探柯南空間探索</title>
+  <meta name="description" content="在 3D 米花町小鎮自由漫步探索帝丹小學、工藤新一的家、阿笠博士的家、毛利偵探事務所與米花百貨，全棟多樓層室內精細還原。" />
+  <meta name="theme-color" content="#101216" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="米花町 3D" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=12" />
   <script type="importmap">
     {
       "imports": {
@@ -25,128 +28,297 @@
 <body>
   <canvas id="sceneCanvas"></canvas>
 
-  <!-- Loading Overlay -->
+  <!-- Minimal Editorial Loading Screen -->
   <div id="loadingScreen" class="loading-screen">
-    <div class="loading-card">
-      <img src="./icons/icon-192.png" alt="米花町 3D" class="loading-icon" />
-      <h1>名偵探柯南・米花町 3D</h1>
-      <p id="loadingText">正在載入高精細米花町建築與全室內裝潢…</p>
+    <div class="loading-inner">
+      <div class="loading-kicker">BEIKA TOWN · TOKYO ARCHIVE</div>
+      <h1>米花町</h1>
+      <p id="loadingText" class="loading-subtitle">正在載入建築幾何與室內空間…</p>
       <div class="progress-track">
         <div id="progressBar" class="progress-fill"></div>
       </div>
-      <div id="loadingPct" class="loading-pct">0%</div>
+      <div class="loading-meta">
+        <span>3D INTERACTIVE WALKTHROUGH</span>
+        <span id="loadingPct" class="loading-pct">0%</span>
+      </div>
     </div>
   </div>
 
-  <!-- Top Minimal HUD Bar -->
+  <!-- Top Spatial HUD Bar -->
   <header class="hud-top">
-    <div class="brand-cluster">
-      <div class="brand-badge">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span id="floorBadge" class="location-title">米花大通・街景</span>
-        <span class="badge-divider" aria-hidden="true"></span>
-        <button id="badgeCount" class="quest-pill" title="已發現的偵探彩蛋">🔍 0 / 6</button>
+    <!-- Left: Editorial Location Capsule -->
+    <div class="hud-left">
+      <div class="location-capsule">
+        <svg class="ic ic-pin" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10Z" />
+          <circle cx="12" cy="11" r="2.2" />
+        </svg>
+        <div class="location-stack">
+          <span class="location-eyebrow">BEIKA-CHO 3D</span>
+          <span id="floorBadge" class="location-title">米花大通・街景</span>
+        </div>
+        <span class="hairline-v" aria-hidden="true"></span>
+        <button id="badgeCount" class="clue-counter" title="已發現的偵探彩蛋">
+          <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m20 20-4.2-4.2" />
+          </svg>
+          <span id="badgeCountText">0 / 6</span>
+        </button>
       </div>
     </div>
 
-    <div class="control-cluster">
-      <div class="seg-group" role="group" aria-label="移動模式">
-        <button id="btnWalk" class="seg-btn active" title="第一人稱自由散步">🚶 散步</button>
-        <button id="btnOrbit" class="seg-btn" title="上帝視角 360° 俯瞰">🦅 鳥瞰</button>
+    <!-- Right: Single Unified Spatial Toolbar -->
+    <div class="hud-right">
+      <div class="toolbar-capsule">
+        <div class="seg-control" role="group" aria-label="視角模式">
+          <button id="btnWalk" class="seg-btn active" title="第一人稱自由漫步">
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="5" r="2" />
+              <path d="M9.5 21 11 14.5l-2-2.2 1.2-4.3 3.3 1.2 1.8 2.8m-3.8 2.5 3.5 2.3V21" />
+            </svg>
+            <span>漫步</span>
+          </button>
+          <button id="btnOrbit" class="seg-btn" title="鳥瞰 360° 俯視">
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5" />
+              <ellipse cx="12" cy="12" rx="3.8" ry="8.5" />
+              <path d="M3.8 12h16.4" />
+            </svg>
+            <span>鳥瞰</span>
+          </button>
+        </div>
+
+        <span class="hairline-v" aria-hidden="true"></span>
+
+        <div class="seg-control seg-icons" role="group" aria-label="光照時段">
+          <button id="btnDay" class="seg-btn icon-only active" title="晴朗午後" aria-label="晴朗午後">
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
+            </svg>
+          </button>
+          <button id="btnSunset" class="seg-btn icon-only" title="溫暖黃昏" aria-label="溫暖黃昏">
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 17.5h18M7 17.5a5 5 0 0 1 10 0M12 6.5v3M5.8 10.2l2 2M18.2 10.2l-2 2" />
+            </svg>
+          </button>
+          <button id="btnNight" class="seg-btn icon-only" title="靜謐夜景" aria-label="靜謐夜景">
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a7.5 7.5 0 1 0 10.5 10.5Z" />
+            </svg>
+          </button>
+        </div>
+
+        <span class="hairline-v" aria-hidden="true"></span>
+
+        <div class="tool-actions">
+          <button id="btnMap" class="tool-btn" title="街區平面圖 (M)" aria-label="街區平面圖" aria-expanded="false">
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m3.5 6.5 5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2v-13ZM9 4.5v13m6-11v13" />
+            </svg>
+            <span class="tool-label">地圖</span>
+          </button>
+
+          <button id="btnPointerLock" class="tool-btn desktop-only" title="鎖定滑鼠沉浸環視 (ESC 解除)">
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="6" />
+              <path d="M12 3v3m0 12v3M3 12h3m12 0h3" />
+            </svg>
+            <span id="pointerLockLabel" class="tool-label">鎖定視角</span>
+          </button>
+
+          <button id="btnInstall" class="tool-btn hidden" title="安裝應用程式">
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" />
+            </svg>
+            <span class="tool-label">安裝</span>
+          </button>
+
+          <button id="btnHideHud" class="tool-btn icon-only" title="純淨賞景模式 (H)" aria-label="純淨賞景模式">
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" />
+              <circle cx="12" cy="12" r="2.6" />
+            </svg>
+          </button>
+
+          <button id="btnHelp" class="tool-btn icon-only" title="操作指南" aria-label="操作指南">
+            <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.6-2.4 2.1-2.4 3.4m0 3h.01" />
+            </svg>
+          </button>
+        </div>
       </div>
 
-      <div class="seg-group" role="group" aria-label="時段切換">
-        <button id="btnDay" class="seg-btn active" title="晴朗午後">☀️</button>
-        <button id="btnSunset" class="seg-btn" title="溫暖黃昏">🌇</button>
-        <button id="btnNight" class="seg-btn" title="藍調夜景">🌙</button>
-      </div>
-
-      <button id="btnPointerLock" class="action-btn desktop-only" title="鎖定滑鼠自由環視（按 ESC 解除）">🎯 鎖定視角</button>
-      <button id="btnInstall" class="action-btn install-btn hidden" title="安裝為獨立應用程式">📲 安裝</button>
-      <button id="btnHelp" class="icon-btn" aria-label="操作說明" title="操作說明">?</button>
+      <!-- Collapsible Architectural Blueprint Map Popover (Hidden by default) -->
+      <aside id="mapPopover" class="map-popover hidden" aria-label="米花町街區平面圖">
+        <div class="map-popover-head">
+          <div class="map-head-title">
+            <span class="map-head-jp">米花町街區配置</span>
+            <span class="map-head-en">BEIKA DISTRICT PLAN</span>
+          </div>
+          <button id="mapClose" class="subtle-close" aria-label="收合地圖">
+            <svg class="ic ic-xs" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+        <div class="minimap-frame">
+          <canvas id="minimap" width="248" height="148"></canvas>
+          <span class="compass-n" aria-hidden="true">N</span>
+        </div>
+        <div class="map-popover-foot">點擊圖上建築座標即可快速前往</div>
+      </aside>
     </div>
   </header>
 
-  <!-- Right Column: Clean Minimap + Floating Elevator Floor Switcher -->
-  <aside class="right-rail">
-    <div class="minimap-wrap" aria-label="米花町小地圖">
-      <canvas id="minimap" width="168" height="102"></canvas>
-      <div class="minimap-label">點擊地標快速前往</div>
-    </div>
+  <!-- Minimal Restore HUD Pill (Only visible in Cinema / Clean View mode) -->
+  <button id="btnShowHud" class="restore-hud-btn hidden" title="恢復介面 (H)">
+    <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="2.6" />
+    </svg>
+    <span>顯示介面</span>
+  </button>
 
-    <nav id="floorPanel" class="floor-panel hidden" aria-label="建築樓層切換">
-      <div id="floorPanelTitle" class="floor-panel-title">毛利大樓</div>
-      <div id="floorList" class="floor-list"></div>
-    </nav>
-  </aside>
-
-  <!-- Center Crosshair (shown when pointer locked) -->
-  <div id="crosshair" class="crosshair hidden"></div>
-
-  <!-- Contextual Floating Action Pill (Stair Assist or Clue Investigate) -->
-  <div class="action-pill-stack">
-    <button id="stairPrompt" class="action-pill stair-pill hidden">
-      <span class="pill-key">F</span>
-      <span id="stairPromptText">前往 2F</span>
-    </button>
-    <button id="cluePrompt" class="action-pill clue-pill hidden">
-      <span class="pill-key">F</span>
-      <span id="cluePromptText">調查線索</span>
-    </button>
-  </div>
-
-  <!-- Non-Blocking Sleek Toast Banner (Auto-fades, never covers viewport) -->
+  <!-- Sleek Top-Center Editorial Toast (Never collides with bottom dock) -->
   <div id="toastBar" class="toast-bar hidden" aria-live="polite">
     <span id="toastTag" class="toast-tag">地標</span>
     <div class="toast-copy">
       <strong id="toastTitle"></strong>
       <span id="toastDesc"></span>
     </div>
-    <button id="toastClose" class="toast-close" aria-label="關閉">✕</button>
+    <button id="toastClose" class="subtle-close" aria-label="關閉">
+      <svg class="ic ic-xs" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 6l12 12M18 6 6 18" />
+      </svg>
+    </button>
   </div>
 
-  <!-- Subtle Controls Hint (Desktop Only) -->
+  <!-- Center Crosshair (Pointer Lock only) -->
+  <div id="crosshair" class="crosshair hidden"></div>
+
+  <!-- Bottom Spatial Command Stack: Action Pills + Integrated Floor Bar + 6-Building Dock -->
+  <div class="bottom-stack">
+    <!-- Contextual Stair / Clue Prompt -->
+    <div class="action-pill-stack">
+      <button id="stairPrompt" class="action-pill stair-pill hidden">
+        <span class="pill-key">F</span>
+        <span id="stairPromptText">前往 2F</span>
+      </button>
+      <button id="cluePrompt" class="action-pill clue-pill hidden">
+        <span class="pill-key">F</span>
+        <span id="cluePromptText">調查線索</span>
+      </button>
+    </div>
+
+    <!-- Integrated Horizontal Architectural Floor Switcher (Appears only inside multi-floor buildings) -->
+    <nav id="floorPanel" class="floor-strip hidden" aria-label="建築樓層切換">
+      <span id="floorPanelTitle" class="floor-strip-title">毛利大樓</span>
+      <span class="hairline-v" aria-hidden="true"></span>
+      <div id="floorList" class="floor-list"></div>
+    </nav>
+
+    <!-- Main 6-Building Navigation Capsule -->
+    <nav class="landmark-dock" aria-label="米花町主要建築導覽">
+      <button class="dock-btn" data-building="teitan">
+        <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 20h18M5 20V10l7-4 7 4v10M9 20v-5h6v5M12 6V3.5" />
+        </svg>
+        <span>帝丹小學</span>
+      </button>
+      <button class="dock-btn" data-building="kudo">
+        <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 20h18M4 10h16L12 4 4 10Zm2 0v10m4-10v10m4-10v10m4-10v10" />
+        </svg>
+        <span>工藤宅</span>
+      </button>
+      <button class="dock-btn" data-building="agasa">
+        <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 20h16M6 20v-6a6 6 0 0 1 12 0v6M12 8V5m-2 15v-4h4v4" />
+        </svg>
+        <span>阿笠宅</span>
+      </button>
+      <button class="dock-btn" data-building="mouri">
+        <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 20h16M6 20V5h12v15M9.5 9h1.5m2 0h1.5M9.5 13h1.5m2 0h1.5M10 20v-3.5h4V20" />
+        </svg>
+        <span>毛利大樓</span>
+      </button>
+      <button class="dock-btn" data-building="dept">
+        <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 20h18M5 20V4h9v16m0-11h5v11M8 8h3m-3 4h3m-3 4h3" />
+        </svg>
+        <span>米花百貨</span>
+      </button>
+      <button class="dock-btn" data-building="park">
+        <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 20v-7m0 0a5 5 0 1 0-4.2-7.7A4.5 4.5 0 0 0 7.5 14h9a4 4 0 0 0-.3-8A5 5 0 0 0 12 13Z" />
+        </svg>
+        <span>櫻花公園</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Quiet Bottom-Left Keyboard Micro-Hint (Desktop only, no heavy box) -->
   <div class="controls-hint desktop-only">
-    <span><kbd>WASD</kbd> / <kbd>滾輪</kbd> 移動</span>
-    <span><kbd>拖曳</kbd> / <kbd>← →</kbd> 轉視角</span>
-    <span><kbd>F</kbd> 走樓梯・調查</span>
+    <span><kbd>WASD</kbd> / 滾輪 移動</span>
+    <span class="hint-dot"></span>
+    <span>拖曳 / <kbd>←→</kbd> 轉向</span>
+    <span class="hint-dot"></span>
+    <span><kbd>F</kbd> 樓梯・線索</span>
+    <span class="hint-dot"></span>
+    <span><kbd>M</kbd> 地圖</span>
+    <span class="hint-dot"></span>
+    <span><kbd>H</kbd> 隱介面</span>
   </div>
 
-  <!-- Virtual Joystick (Mobile / Touch Devices) -->
+  <!-- Virtual Joystick (Touch Devices Only) -->
   <div id="joystickZone" class="joystick-zone hidden" aria-label="移動搖桿">
     <div id="joystickBase" class="joystick-base">
       <div id="joystickKnob" class="joystick-knob"></div>
     </div>
   </div>
 
-  <!-- Clean 6-Building Bottom Navigation Dock -->
-  <nav class="landmark-dock" aria-label="米花町主要建築導覽">
-    <button class="dock-btn" data-building="teitan">🏫 帝丹小學</button>
-    <button class="dock-btn" data-building="kudo">🏛️ 工藤宅</button>
-    <button class="dock-btn" data-building="agasa">🔬 阿笠宅</button>
-    <button class="dock-btn" data-building="mouri">🕵️ 毛利大樓</button>
-    <button class="dock-btn" data-building="dept">🏬 米花百貨</button>
-    <button class="dock-btn" data-building="park">🌸 櫻花公園</button>
-  </nav>
-
-  <!-- Help Modal -->
+  <!-- Refined Editorial Help Modal -->
   <div id="helpModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>米花町 3D 自由探索操作指南</h3>
-        <button id="helpClose" class="toast-close" aria-label="關閉">✕</button>
+        <div>
+          <div class="modal-eyebrow">NAVIGATION GUIDE</div>
+          <h3>米花町 3D 探索指南</h3>
+        </div>
+        <button id="helpClose" class="subtle-close" aria-label="關閉">
+          <svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
       </div>
-      <ul class="help-list">
-        <li><strong>雙層清爽導覽：</strong>點擊下方 6 座主要建築直達現場；進入多樓層建築後，右側會自動展開<strong>電梯樓層面板</strong>（<code>B1 / 1F / 2F / 3F</code>）一鍵切換，亦可親自步行上下每一座樓梯！</li>
-        <li><strong>電腦直覺漫步：</strong><code>W A S D</code> 移動平移、<code>↑ ↓</code> 或<strong>滑鼠滾輪</strong>前進後退、<code>Shift</code> 奔跑；按住滑鼠左／右鍵拖曳或按 <code>← →</code>／<code>Q E</code> 順暢轉視角，靠近樓梯或彩蛋按 <code>F</code> 快速上下樓或調查。</li>
-        <li><strong>沉浸視角：</strong>點擊右上「🎯 鎖定視角」進入 FPS 自由環視模式（按 <code>ESC</code> 解除）。</li>
-        <li><strong>手機／平板：</strong>左下角虛擬搖桿控制行走，右側單指滑動環視（左右指完全獨立不干擾）。</li>
-        <li><strong>鳥瞰模式：</strong>點選「🦅 鳥瞰」即可 360° 旋轉、滾輪縮放俯瞰整座米花町街景。</li>
-      </ul>
-      <button id="helpOk" class="primary-btn">開始探索米花町</button>
+
+      <div class="help-grid">
+        <div class="help-item">
+          <div class="help-item-title">建築與樓層導覽</div>
+          <p>點擊下方 6 座主要地標即可前往；進入多樓層建築時，底部會自動浮現樓層條（<code>B1 / 1F / 2F / 3F</code>）供一鍵切換，也可親自沿樓梯漫步上下樓。</p>
+        </div>
+        <div class="help-item">
+          <div class="help-item-title">滑鼠與鍵盤漫步</div>
+          <p><code>W A S D</code> 自由移動、<code>↑ ↓</code> 或<strong>滑鼠滾輪</strong>前進後退、<code>Shift</code> 加快腳步；按住滑鼠拖曳或按 <code>← →</code> 順暢環視，靠近樓梯或彩蛋按 <code>F</code> 互動。</p>
+        </div>
+        <div class="help-item">
+          <div class="help-item-title">街區平面圖與純淨模式</div>
+          <p>點擊右上「地圖」或按 <code>M</code> 展開街區平面配置圖；按 <code>H</code> 可隱藏全部介面欣賞純淨 3D 畫面，點「鎖定視角」可進入 FPS 沉浸模式（<code>ESC</code> 解除）。</p>
+        </div>
+        <div class="help-item">
+          <div class="help-item-title">行動裝置觸控</div>
+          <p>左下角虛擬搖桿控制行走方向，右側單指滑動平滑環視（多指獨立互不干擾）；切換至「鳥瞰」可 360° 旋轉縮放俯瞰整座米花町。</p>
+        </div>
+      </div>
+
+      <button id="helpOk" class="primary-btn">開始探索</button>
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=11"></script>
+  <script type="module" src="./app.js?v=12"></script>
 </body>
 </html>

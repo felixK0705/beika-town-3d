@@ -1085,12 +1085,17 @@ window.addEventListener('keydown', (e) => {
     } else if (activeNearStair) {
       teleportTo(activeNearStair.targetSpot, true);
     }
+  } else if (e.code === 'KeyM' && !e.repeat) {
+    toggleMapPopover();
+  } else if (e.code === 'KeyH' && !e.repeat) {
+    toggleHudVisibility();
   }
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
 
 const crosshair = document.getElementById('crosshair');
 const btnPointerLock = document.getElementById('btnPointerLock');
+const pointerLockLabel = document.getElementById('pointerLockLabel');
 
 btnPointerLock.addEventListener('click', () => {
   if (viewMode !== 'walk') setViewMode('walk');
@@ -1100,7 +1105,10 @@ btnPointerLock.addEventListener('click', () => {
 document.addEventListener('pointerlockchange', () => {
   const locked = document.pointerLockElement === canvas;
   crosshair.classList.toggle('hidden', !locked);
-  btnPointerLock.textContent = locked ? '🔓 ESC 解除' : '🎯 鎖定視角';
+  btnPointerLock.classList.toggle('active', locked);
+  if (pointerLockLabel) {
+    pointerLockLabel.textContent = locked ? 'ESC 解除' : '鎖定視角';
+  }
 });
 
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -1270,9 +1278,10 @@ function renderFloorPanel(buildingKey, activeSpot = null) {
   }
   if (currentPanelBuilding !== buildingKey) {
     currentPanelBuilding = buildingKey;
-    floorPanelTitle.textContent = `${b.name}・樓層`;
+    floorPanelTitle.textContent = b.name;
     floorList.innerHTML = '';
-    b.floors.forEach((f) => {
+    // Horizontal bar reads naturally left-to-right: 室外 -> B1 -> 1F -> 2F -> 3F
+    [...b.floors].reverse().forEach((f) => {
       const btn = document.createElement('button');
       btn.className = 'floor-btn';
       btn.dataset.spot = f.spot;
@@ -1467,19 +1476,22 @@ btnDay.onclick = () => setTimeOfDay('day');
 btnSunset.onclick = () => setTimeOfDay('sunset');
 btnNight.onclick = () => setTimeOfDay('night');
 
+const badgeCountText = document.getElementById('badgeCountText');
 function collectClue(clue) {
   const already = discoveredClues.has(clue.id);
   discoveredClues.add(clue.id);
-  badgeCount.textContent = `🔍 ${discoveredClues.size} / ${CLUES.length}`;
+  if (badgeCountText) {
+    badgeCountText.textContent = `${discoveredClues.size} / ${CLUES.length}`;
+  }
   const entry = clueMeshes.find((c) => c.clue.id === clue.id);
   if (entry) {
     entry.mat.color.setHex(0x4ade80);
     entry.mat.emissive.setHex(0x16a34a);
   }
   if (discoveredClues.size === CLUES.length && !already) {
-    showToast('🎉 徽章全集！', `集滿 ${CLUES.length} 枚彩蛋`, clue.desc, 6500);
+    showToast('全數解鎖', `已集滿 ${CLUES.length} 枚偵探線索`, clue.desc, 6500);
   } else {
-    showToast(already ? '已收集' : '✨ 發現彩蛋', clue.title, clue.desc, 5500);
+    showToast(already ? '已記錄' : '發現線索', clue.title, clue.desc, 5500);
   }
 }
 
@@ -1488,6 +1500,36 @@ const helpModal = document.getElementById('helpModal');
 document.getElementById('btnHelp').onclick = () => helpModal.classList.remove('hidden');
 document.getElementById('helpClose').onclick = () => helpModal.classList.add('hidden');
 document.getElementById('helpOk').onclick = () => helpModal.classList.add('hidden');
+helpModal.addEventListener('click', (e) => {
+  if (e.target === helpModal) helpModal.classList.add('hidden');
+});
+
+// Collapsible Architectural Map Popover & Cinema Clean-View Toggle
+const btnMap = document.getElementById('btnMap');
+const mapPopover = document.getElementById('mapPopover');
+const mapClose = document.getElementById('mapClose');
+const btnHideHud = document.getElementById('btnHideHud');
+const btnShowHud = document.getElementById('btnShowHud');
+
+function toggleMapPopover(forceOpen = null) {
+  const willOpen = forceOpen !== null ? forceOpen : mapPopover.classList.contains('hidden');
+  mapPopover.classList.toggle('hidden', !willOpen);
+  btnMap.classList.toggle('active', willOpen);
+  btnMap.setAttribute('aria-expanded', String(willOpen));
+  if (willOpen) drawMinimap();
+}
+
+function toggleHudVisibility(forceHide = null) {
+  const willHide = forceHide !== null ? forceHide : !document.body.classList.contains('hud-hidden');
+  document.body.classList.toggle('hud-hidden', willHide);
+  btnShowHud.classList.toggle('hidden', !willHide);
+  if (willHide) toggleMapPopover(false);
+}
+
+btnMap.addEventListener('click', () => toggleMapPopover());
+mapClose.addEventListener('click', () => toggleMapPopover(false));
+btnHideHud.addEventListener('click', () => toggleHudVisibility(true));
+btnShowHud.addEventListener('click', () => toggleHudVisibility(false));
 
 // Service Worker & Install Prompt
 if ('serviceWorker' in navigator) {
@@ -1512,19 +1554,35 @@ btnInstall.addEventListener('click', async () => {
 });
 
 // ============================================================================
-// CLEAN CLICKABLE MINI-MAP (6 Distinct Building Pins, Zero Overlap!)
+// ARCHITECTURAL BLUEPRINT MINI-MAP (HiDPI Crisp Street Plan + Viewing Cone)
 // ============================================================================
 const miniCanvas = document.getElementById('minimap');
 const mctx = miniCanvas.getContext('2d');
-const mapX = (bx) => ((bx + 50) / 104) * miniCanvas.width;
-const mapY = (by) => ((32 - by) / 50) * miniCanvas.height;
+const MINI_W = 248;
+const MINI_H = 148;
+const MINI_DPR = Math.min(window.devicePixelRatio || 1, 2);
+miniCanvas.width = MINI_W * MINI_DPR;
+miniCanvas.height = MINI_H * MINI_DPR;
+mctx.scale(MINI_DPR, MINI_DPR);
+
+const mapX = (bx) => ((bx + 50) / 104) * MINI_W;
+const mapY = (by) => ((32 - by) / 50) * MINI_H;
+
+const MAP_FOOTPRINTS = [
+  { key: 'teitan', label: '帝丹', x: -43.5, y: 21.2, w: 17.0, h: 7.4 },
+  { key: 'kudo',   label: '工藤', x: -21.5, y: 18.8, w: 12.0, h: 9.6 },
+  { key: 'agasa',  label: '阿笠', x: -4.8,  y: 17.6, w: 6.4,  h: 7.4 },
+  { key: 'mouri',  label: '毛利', x: 13.6,  y: 13.8, w: 8.0,  h: 9.4 },
+  { key: 'dept',   label: '百貨', x: 33.5,  y: 17.2, w: 14.0, h: 11.4 },
+  { key: 'park',   label: '公園', x: -11.5, y: -7.0, w: 14.0, h: 7.5 },
+];
 
 miniCanvas.addEventListener('click', (e) => {
   const rect = miniCanvas.getBoundingClientRect();
-  const cx = ((e.clientX - rect.left) / rect.width) * miniCanvas.width;
-  const cy = ((e.clientY - rect.top) / rect.height) * miniCanvas.height;
+  const cx = ((e.clientX - rect.left) / rect.width) * MINI_W;
+  const cy = ((e.clientY - rect.top) / rect.height) * MINI_H;
   let bestKey = null;
-  let bestDist = 26;
+  let bestDist = 30;
   for (const [bKey, b] of Object.entries(BUILDINGS)) {
     const d = Math.hypot(cx - mapX(b.mapXY[0]), cy - mapY(b.mapXY[1]));
     if (d < bestDist) {
@@ -1536,60 +1594,96 @@ miniCanvas.addEventListener('click', (e) => {
 });
 
 function drawMinimap() {
-  const W = miniCanvas.width;
-  const H = miniCanvas.height;
-  mctx.clearRect(0, 0, W, H);
+  if (mapPopover.classList.contains('hidden')) return;
+  mctx.clearRect(0, 0, MINI_W, MINI_H);
 
-  // Streets
-  mctx.fillStyle = '#2b394f';
-  mctx.fillRect(0, mapY(1.5), W, mapY(-5.5) - mapY(1.5));
-  mctx.fillRect(mapX(7.2), mapY(32), mapX(12.2) - mapX(7.2), mapY(1.5) - mapY(32));
+  // Subtle matte slate drafting paper
+  mctx.fillStyle = '#14171e';
+  mctx.fillRect(0, 0, MINI_W, MINI_H);
 
-  // Center lane line
-  mctx.strokeStyle = 'rgba(240, 202, 114, 0.35)';
-  mctx.setLineDash([4, 4]);
-  mctx.beginPath();
-  mctx.moveTo(0, mapY(-2.0));
-  mctx.lineTo(W, mapY(-2.0));
-  mctx.stroke();
-  mctx.setLineDash([]);
-
-  // 6 Crisp Building Markers
-  for (const b of Object.values(BUILDINGS)) {
-    const x = mapX(b.mapXY[0]);
-    const y = mapY(b.mapXY[1]);
-    mctx.fillStyle = b.color;
+  // Architectural coordinate grid
+  mctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+  mctx.lineWidth = 1;
+  for (let gx = 24; gx < MINI_W; gx += 24) {
     mctx.beginPath();
-    mctx.arc(x, y, 4.6, 0, Math.PI * 2);
-    mctx.fill();
-    mctx.strokeStyle = 'rgba(10, 16, 28, 0.85)';
-    mctx.lineWidth = 1.4;
+    mctx.moveTo(gx + 0.5, 0);
+    mctx.lineTo(gx + 0.5, MINI_H);
+    mctx.stroke();
+  }
+  for (let gy = 24; gy < MINI_H; gy += 24) {
+    mctx.beginPath();
+    mctx.moveTo(0, gy + 0.5);
+    mctx.lineTo(MINI_W, gy + 0.5);
     mctx.stroke();
   }
 
-  // Player arrow
+  // Streets (Beika-dori + Cross Avenue)
+  mctx.fillStyle = 'rgba(255, 255, 255, 0.075)';
+  mctx.fillRect(0, mapY(1.8), MINI_W, mapY(-5.6) - mapY(1.8));
+  mctx.fillRect(mapX(7.2), mapY(32), mapX(12.2) - mapX(7.2), mapY(1.8) - mapY(32));
+
+  // Fine dashed street centerline
+  mctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+  mctx.setLineDash([4, 4]);
+  mctx.beginPath();
+  mctx.moveTo(0, mapY(-1.9));
+  mctx.lineTo(MINI_W, mapY(-1.9));
+  mctx.stroke();
+  mctx.setLineDash([]);
+
+  // Architectural building footprints + crisp minimal labels
+  mctx.font = '500 9.5px "Inter", "Noto Sans TC", sans-serif';
+  mctx.textAlign = 'center';
+  mctx.textBaseline = 'middle';
+
+  for (const fp of MAP_FOOTPRINTS) {
+    const rx = mapX(fp.x);
+    const ry = mapY(fp.y);
+    const rw = mapX(fp.x + fp.w) - rx;
+    const rh = mapY(fp.y - fp.h) - ry;
+    const isCurrent = currentPanelBuilding === fp.key;
+
+    mctx.fillStyle = isCurrent ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.07)';
+    mctx.strokeStyle = isCurrent ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 255, 255, 0.22)';
+    mctx.lineWidth = isCurrent ? 1.25 : 0.85;
+    mctx.beginPath();
+    mctx.roundRect(rx, ry, rw, rh, 3);
+    mctx.fill();
+    mctx.stroke();
+
+    mctx.fillStyle = isCurrent ? '#ffffff' : 'rgba(235, 239, 246, 0.72)';
+    mctx.fillText(fp.label, rx + rw / 2, ry + rh / 2 + 0.5);
+  }
+
+  // Player position & viewing-cone radar beam
   const px = viewMode === 'walk' ? playerPos.x : orbitControls.target.x;
   const py = -(viewMode === 'walk' ? playerPos.z : orbitControls.target.z);
-  const mx = THREE.MathUtils.clamp(mapX(px), 6, W - 6);
-  const my = THREE.MathUtils.clamp(mapY(py), 6, H - 6);
+  const mx = THREE.MathUtils.clamp(mapX(px), 8, MINI_W - 8);
+  const my = THREE.MathUtils.clamp(mapY(py), 8, MINI_H - 8);
 
   mctx.save();
   mctx.translate(mx, my);
   if (viewMode === 'walk') {
     mctx.rotate(-yaw);
-    mctx.fillStyle = '#ffffff';
+    // Soft translucent view cone
+    const grad = mctx.createRadialGradient(0, 0, 2, 0, 0, 24);
+    grad.addColorStop(0, 'rgba(217, 67, 67, 0.42)');
+    grad.addColorStop(1, 'rgba(217, 67, 67, 0.0)');
+    mctx.fillStyle = grad;
     mctx.beginPath();
-    mctx.moveTo(0, -6.5);
-    mctx.lineTo(4.5, 5);
-    mctx.lineTo(-4.5, 5);
+    mctx.moveTo(0, 0);
+    mctx.arc(0, 0, 24, -Math.PI * 0.72, -Math.PI * 0.28);
     mctx.closePath();
     mctx.fill();
-  } else {
-    mctx.fillStyle = '#f0ca72';
-    mctx.beginPath();
-    mctx.arc(0, 0, 4.5, 0, Math.PI * 2);
-    mctx.fill();
   }
+  // Crisp crimson-accented locator dot with white ring
+  mctx.fillStyle = '#d94343';
+  mctx.beginPath();
+  mctx.arc(0, 0, 3.8, 0, Math.PI * 2);
+  mctx.fill();
+  mctx.strokeStyle = '#ffffff';
+  mctx.lineWidth = 1.5;
+  mctx.stroke();
   mctx.restore();
 }
 
@@ -1609,7 +1703,8 @@ function detectLocation(bx, by, fy) {
   }
   if (bx >= -21.8 && bx <= -9.2 && by >= 9.0 && by <= 19.0) {
     if (fy >= 2.75) return { building: 'kudo', spot: 'kudo2f', label: '工藤宅 2F・新一房＆夾層' };
-    return { building: 'kudo', spot: 'kudolib', label: '工藤宅 1F・福爾摩斯書庫' };
+    if (bx >= -13.6) return { building: 'kudo', spot: 'kudoliving', label: '工藤宅 1F東・客廳＆沖矢廚房' };
+    return { building: 'kudo', spot: 'kudolib', label: '工藤宅 1F西・福爾摩斯書庫' };
   }
   if (bx >= -43.8 && bx <= -26.2 && by >= 13.8 && by <= 21.4) {
     if (fy >= 5.7) return { building: 'teitan', spot: 'teitan3f', label: '帝丹小學 3F・音樂＆理科室' };
